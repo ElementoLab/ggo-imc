@@ -8,7 +8,18 @@ previous_code/*
 results/*
 processed/*
 scripts_backup/*
-*.done
+.snakemake_sentinel/
 __pycache__/
 .DS_Store
 .ipynb_checkpoints/
+
+# tooling / local state
+.omc/
+.playwright-mcp/
+.snakemake/
+scratchpad_backups/
+
+# large local artifacts
+Archive.zip
+celltyped.labeled.h5ad
+figures_baseline/
