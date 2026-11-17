@@ -12,7 +12,7 @@ Strategy: Run StarDist first (TF), then Cellpose (torch) to avoid torch/TF
 initialization conflicts on macOS ARM.
 
 Usage:
-    cd projects/imc/ggo-imc
+    cd ~/Documents/projects/active/ggo-imc
     python scripts/benchmark_segmentation.py [--n-per-panel 10] [--seed 42] [--gpu]
 """
 

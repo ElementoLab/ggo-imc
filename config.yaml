@@ -1,4 +1,4 @@
 # ggo-imc (IMC) Snakemake config
-repo_root: "../../.."
-project_rel: "projects/imc/ggo-imc"
+repo_root: "/Users/junbumkim/Documents/sc_tools"
+project_rel: "."
 container_sif: "containers/sc_tools.sif"

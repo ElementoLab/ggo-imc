@@ -78,4 +78,4 @@ if __name__ == '__main__':
     ensure_dir('figures/figure5/')
     sns.despine()
     plt.tight_layout()
-    save_figure('figures/figure5/roi_pca_group.pdf')
+    save_figure('figures/figure5/roi_pca_group.pdf', fig=fig)

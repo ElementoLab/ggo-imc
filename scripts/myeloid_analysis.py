@@ -91,9 +91,10 @@ if __name__ == '__main__':
 
     polar = macrophages[:, ['CD68', 'CD163']].to_df()
     polar['subtype'] = macrophages.obs['macrophage_subtype']
-    sns.kdeplot(data=polar, x='CD68', y='CD163', fill=True, hue='subtype')
+    fig, ax = plt.subplots(figsize=(6, 5), dpi=300)
+    sns.kdeplot(data=polar, x='CD68', y='CD163', fill=True, hue='subtype', ax=ax)
     sns.despine()
-    save_figure('figures/figure2/myeloid_polarization.pdf')
+    save_figure('figures/figure2/myeloid_polarization.pdf', fig=fig)
 
     counts = macrophages.obs.groupby(['pathology', 'macrophage_subtype']).count()[['sample']].pivot_table(
         index='pathology', columns='macrophage_subtype'

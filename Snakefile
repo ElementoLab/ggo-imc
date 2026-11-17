@@ -1,6 +1,5 @@
 # ggo-imc IMC Snakemake pipeline
-# Run from repo root: snakemake -d projects/imc/ggo-imc -s projects/imc/ggo-imc/Snakefile [target]
-# Or from project dir: snakemake -d . -s Snakefile [target]
+# Run from project dir: snakemake -d . -s Snakefile [target]
 # Runtime: auto-detected via run_container.sh (Docker on macOS, Apptainer on Linux).
 # Local conda: conda activate ggo_imc && SC_TOOLS_RUNTIME=none snakemake -d . -s Snakefile <target>
 # Note: the patient rule runs R (scripts/asd.R) directly — sc_tools image does not include R.
@@ -10,105 +9,110 @@ configfile: "config.yaml"
 ROOT = config["repo_root"]
 PROJECT = config["project_rel"]
 
+SENTINEL_DIR = ".snakemake_sentinel"
+
+def sentinel(name):
+    return f"{SENTINEL_DIR}/{name}.done"
+
 def run_container(script, args=""):
     cmd = f'cd {ROOT} && ./scripts/run_container.sh {PROJECT} python {script}'
     return cmd + (f' {args}' if args else '')
 
 # ---- Setup / download ----
 rule download:
-    output: touch("download.done")
+    output: touch(sentinel("download"))
     input: "scripts/download_yaml.py"
-    shell: run_container("scripts/download_yaml.py") + " && touch download.done"
+    shell: run_container("scripts/download_yaml.py") + f" && touch {sentinel('download')}"
 
 # ---- Figure 1 ----
 rule celltype:
-    output: touch("celltype.done")
+    output: touch(sentinel("celltype"))
     input: "scripts/celltype_heatmap_info.py"
-    shell: run_container("scripts/celltype_heatmap_info.py") + " && touch celltype.done"
+    shell: run_container("scripts/celltype_heatmap_info.py") + f" && touch {sentinel('celltype')}"
 
 rule pca:
-    output: touch("pca.done")
+    output: touch(sentinel("pca"))
     input: "scripts/roi_pca_plot.py"
-    shell: run_container("scripts/roi_pca_plot.py") + " && touch pca.done"
+    shell: run_container("scripts/roi_pca_plot.py") + f" && touch {sentinel('pca')}"
 
 # ---- Figure 2 ----
 rule densities_immune:
-    output: touch("densities_immune.done")
+    output: touch(sentinel("densities_immune"))
     input: "scripts/celltype_differential_abundance.py"
-    shell: run_container("scripts/celltype_differential_abundance.py", "lymphoid myeloid") + " && touch densities_immune.done"
+    shell: run_container("scripts/celltype_differential_abundance.py", "lymphoid myeloid") + f" && touch {sentinel('densities_immune')}"
 
 rule t_cell:
-    output: touch("t_cell.done")
+    output: touch(sentinel("t_cell"))
     input: "scripts/t_cell_analysis.py"
-    shell: run_container("scripts/t_cell_analysis.py") + " && touch t_cell.done"
+    shell: run_container("scripts/t_cell_analysis.py") + f" && touch {sentinel('t_cell')}"
 
 rule myeloid:
-    output: touch("myeloid.done")
+    output: touch(sentinel("myeloid"))
     input: "scripts/myeloid_analysis.py"
-    shell: run_container("scripts/myeloid_analysis.py") + " && touch myeloid.done"
+    shell: run_container("scripts/myeloid_analysis.py") + f" && touch {sentinel('myeloid')}"
 
 # ---- Figure 3 ----
 rule densities_stromal_and_epithelial:
-    output: touch("densities_stromal_epithelial.done")
+    output: touch(sentinel("densities_stromal_epithelial"))
     input: "scripts/celltype_differential_abundance.py"
-    shell: run_container("scripts/celltype_differential_abundance.py", "stromal epithelial") + " && touch densities_stromal_epithelial.done"
+    shell: run_container("scripts/celltype_differential_abundance.py", "stromal epithelial") + f" && touch {sentinel('densities_stromal_epithelial')}"
 
 rule epithelial:
-    output: touch("epithelial.done")
+    output: touch(sentinel("epithelial"))
     input: "scripts/epithelial_characterization.py"
-    shell: run_container("scripts/epithelial_characterization.py") + " && touch epithelial.done"
+    shell: run_container("scripts/epithelial_characterization.py") + f" && touch {sentinel('epithelial')}"
 
 # ---- Figure 4 ----
 rule microenvironment:
-    output: touch("microenvironment.done")
+    output: touch(sentinel("microenvironment"))
     input: "scripts/ue_analysis.py"
-    shell: run_container("scripts/ue_analysis.py") + " && touch microenvironment.done"
+    shell: run_container("scripts/ue_analysis.py") + f" && touch {sentinel('microenvironment')}"
 
 # ---- Figure 5 ----
 rule pca_group:
-    output: touch("pca_group.done")
+    output: touch(sentinel("pca_group"))
     input: "scripts/roi_pca_plot_group.py"
-    shell: run_container("scripts/roi_pca_plot_group.py") + " && touch pca_group.done"
+    shell: run_container("scripts/roi_pca_plot_group.py") + f" && touch {sentinel('pca_group')}"
 
 rule patient:
     # NOTE: scripts/asd.R is not yet committed to this repo.
     # Run in ggo_imc conda env (R + dependencies); sc_tools image does not include R.
-    output: touch("patient.done")
+    output: touch(sentinel("patient"))
     input: "scripts/asd.R"
-    shell: "Rscript scripts/asd.R && touch patient.done"
+    shell: f"Rscript scripts/asd.R && touch {sentinel('patient')}"
 
 rule patient_risk:
-    output: touch("patient_risk.done")
+    output: touch(sentinel("patient_risk"))
     input: "scripts/patient_group.py"
-    shell: run_container("scripts/patient_group.py") + " && touch patient_risk.done"
+    shell: run_container("scripts/patient_group.py") + f" && touch {sentinel('patient_risk')}"
 
 # ---- Aggregates ----
 rule figure1:
-    input: "celltype.done", "pca.done"
+    input: sentinel("celltype"), sentinel("pca")
 
 rule figure2:
-    input: "densities_immune.done", "t_cell.done", "myeloid.done"
+    input: sentinel("densities_immune"), sentinel("t_cell"), sentinel("myeloid")
 
 rule figure3:
-    input: "densities_stromal_epithelial.done", "epithelial.done"
+    input: sentinel("densities_stromal_epithelial"), sentinel("epithelial")
 
 rule figure4:
-    input: "microenvironment.done"
+    input: sentinel("microenvironment")
 
 rule figure5:
     # NOTE: does not include patient.done (requires scripts/asd.R, not yet in repo)
-    input: "patient_risk.done", "pca_group.done"
+    input: sentinel("patient_risk"), sentinel("pca_group")
 
 rule run:
-    input: "download.done"
+    input: sentinel("download")
 
 rule all:
     input:
-        "celltype.done", "pca.done",
-        "densities_immune.done", "t_cell.done", "myeloid.done",
-        "densities_stromal_epithelial.done", "epithelial.done",
-        "microenvironment.done",
-        "patient_risk.done", "pca_group.done"
+        sentinel("celltype"), sentinel("pca"),
+        sentinel("densities_immune"), sentinel("t_cell"), sentinel("myeloid"),
+        sentinel("densities_stromal_epithelial"), sentinel("epithelial"),
+        sentinel("microenvironment"),
+        sentinel("patient_risk"), sentinel("pca_group")
 
 rule clean:
-    shell: "rm -f *.done"
+    shell: f"rm -rf {SENTINEL_DIR}"

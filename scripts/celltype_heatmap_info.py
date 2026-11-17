@@ -34,8 +34,8 @@ if __name__ == '__main__':
         celltype = 'celltype_broad'
 
         fig, ax = plt.subplots(1, 1, figsize=(6, 5), dpi=300)
-        sc.pl.umap(adata, color=celltype, frameon=False, show=False)
+        sc.pl.umap(adata, color=celltype, frameon=False, show=False, ax=ax)
 
         ensure_dir(f'figures/figure1/celltype/{p}/')
         plt.tight_layout()
-        save_figure(f'figures/figure1/celltype/{p}/umap.pdf')
+        save_figure(f'figures/figure1/celltype/{p}/umap.pdf', fig=fig)

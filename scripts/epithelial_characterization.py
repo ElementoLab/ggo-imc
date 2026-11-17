@@ -60,7 +60,7 @@ if __name__ == '__main__':
         ax.set_xlabel('')
         ax.set_xticklabels(ax.get_xticklabels(), rotation=0)
         plt.tight_layout()
-        save_figure(f'figures/figure3/epithelial_proportion_{cond}.pdf')
+        save_figure(f'figures/figure3/epithelial_proportion_{cond}.pdf', fig=fig)
 
     # ------------------------------------------------------------------
     # PANEL_G — EMT (PanCK vs Vimentin) density plots
@@ -82,4 +82,4 @@ if __name__ == '__main__':
         ax.set_title(rad)
 
     plt.tight_layout()
-    save_figure('figures/figure3/EMT proportion.pdf')
+    save_figure('figures/figure3/EMT proportion.pdf', fig=fig)

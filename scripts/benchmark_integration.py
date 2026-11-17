@@ -6,7 +6,7 @@ runs three integration pipelines, and generates an HTML report with
 scib-style metrics.
 
 Usage:
-    cd projects/imc/ggo-imc
+    cd ~/Documents/projects/active/ggo-imc
     python scripts/benchmark_integration.py [--n-cells 50000] [--seed 42]
 """
 

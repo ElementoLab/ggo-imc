@@ -89,7 +89,7 @@ if __name__ == '__main__':
         ax.set_xlabel('')
     sns.despine()
     plt.tight_layout()
-    save_figure('figures/figure5/group_process_scores.pdf')
+    save_figure('figures/figure5/group_process_scores.pdf', fig=fig)
 
     # ------------------------------------------------------------------
     # Conditional probability: P(histology | radiology [, group])
@@ -114,7 +114,7 @@ if __name__ == '__main__':
 
     sns.despine()
     plt.tight_layout()
-    save_figure('figures/figure5/group_conditional_probability_hist_radio.pdf')
+    save_figure('figures/figure5/group_conditional_probability_hist_radio.pdf', fig=fig)
 
     # Information gained: I(histology | radiology, group)
     # = H(histology | radiology) - H(histology | radiology, group)

@@ -37,4 +37,4 @@ if __name__ == '__main__':
     )
     sns.despine()
     plt.tight_layout()
-    save_figure('figures/figure1/roi_pca_all_combined.pdf')
+    save_figure('figures/figure1/roi_pca_all_combined.pdf', fig=fig)

@@ -51,7 +51,7 @@ if __name__ == '__main__':
 
         plt.tight_layout()
         plt.xlabel('x1000 cells')
-        save_figure(f'figures/figure4/{p}_{uE}_{celltype}_composition.pdf')
+        save_figure(f'figures/figure4/{p}_{uE}_{celltype}_composition.pdf', fig=g.figure)
 
     # ------------------------------------------------------------------
     # Area-based microenvironment comparison (PANEL_G only)

@@ -127,4 +127,4 @@ if __name__ == '__main__':
     ax.set_xlim(0, 1000)
     ax.set_ylim(0, 80)
     sns.despine()
-    save_figure('figures/figure2/T reg relative abundance.pdf')
+    save_figure('figures/figure2/T reg relative abundance.pdf', fig=fig)
