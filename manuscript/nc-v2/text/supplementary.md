@@ -36,7 +36,7 @@ To capture adjacent normal structures and the TME, we applied UTAG<sup>26</sup> 
 
 **Statistical Comparison of Cellular and Microenvironment Composition**
 
-To quantify the difference in cellular densities across GGOs, each ROI was aggregated by the number of cells normalized by area. We performed a pairwise two-sided Mann–Whitney U test between all conditions using pingouin<sup>55</sup> (version 0.3.12). These p-value significances were Benjamini–Hochberg corrected to adjust for the generated multiple hypotheses (Fig. 2c–d, g–h, j, l–m, 3a–b, 4c, Supplementary Fig. 4). The cellular composition of identified microenvironments explains the physiological role of each microenvironment (Supplementary Fig. 6).
+To quantify the difference in cellular densities across GGOs, each ROI was aggregated by the number of cells normalized by area. We performed a pairwise two-sided Mann–Whitney U test between all conditions using pingouin<sup>55</sup> (version 0.3.12). These p-value significances were Benjamini–Hochberg corrected to adjust for the generated multiple hypotheses (Fig. 2c–d, g–h, j, l–m, 3a–b, 4c, Supplementary Fig. 4). The unit of observation for these tests was the individual ROI (a median of three ROIs per patient per panel); p-values therefore do not account for clustering of ROIs within patients. As a sensitivity analysis, log(1 + density) was modeled with a linear mixed-effects model (statsmodels MixedLM, REML) with stage (normal, AIS, MIA, IAC) as a fixed effect and a random intercept per patient, using Wald tests for pairwise contrasts and for linear trends across all four stages and across the three tumor stages; separately, densities were averaged per patient and stage and tested with a Spearman trend across AIS, MIA and IAC and a paired Wilcoxon test of adjacent-normal versus tumor. Benjamini–Hochberg correction was applied within each family of tests (Supplementary Table 2). The cellular composition of identified microenvironments explains the physiological role of each microenvironment (Supplementary Fig. 6).
 
 **Principal Component Analysis on IMC Panels**
 
@@ -48,11 +48,11 @@ To quantify cellular interactions for each GGO condition without cellular densit
 
 **Hierarchical Clustering of Patients**
 
-To stratify patients based on high-information-content IMC cellular characteristics, we combined the cell densities captured from both the tumor and immune panels at the patient level. First, we aggregated the total number of cells per cell phenotype and the total area covered by all tumor ROIs. Then, for each panel, we recalculated the overall density of cells for each cell type. To integrate the two panels, we concatenated the unique cell phenotypes and calculated the mean density for overlapping cell types. Finally, we performed hierarchical clustering through the hclust function provided by the ComplexHeatmap package (v2.18.0) to robustly generate four patient subgroups (Fig. 5a).
+To stratify patients based on high-information-content IMC cellular characteristics, we combined the cell densities captured from both the tumor and immune panels at the patient level. First, we aggregated the total number of cells per cell phenotype and the total area covered by all tumor ROIs. Then, for each panel, we recalculated the overall density of cells for each cell type. To integrate the two panels, we concatenated the unique cell phenotypes and calculated the mean density for overlapping cell types. Finally, we performed hierarchical clustering through the hclust function provided by the ComplexHeatmap package (v2.18.0) to generate four patient subgroups (Fig. 5a) [AUTHOR TO CONFIRM BEFORE SUBMISSION: distance metric, linkage method, and the criterion used to choose k = 4]. Because the cluster structure was weak (mean silhouette width 0.07–0.12 for k = 2–8), we assessed robustness in a sensitivity analysis: patient-level densities were z-scored per cell type and re-clustered with Ward linkage on Euclidean distance; the cluster with the highest mean standardized fibroblast and mesenchymal density was taken as the fibrotic cluster, and 500 bootstrap resamples of patients (with re-clustering and re-identification of the fibrotic cluster) were used to estimate the distribution of its odds ratio for IAC (Supplementary Fig. 7b). Re-clustering the stored density matrices reproduced the published groups only partially (adjusted Rand index 0.49), which we attribute to differences between the stored matrices and the exact input used for the published clustering.
 
 **Assessment of Risk for Patient Subgroups**
 
-We performed scoring and conditional risk assessment to elucidate the meaning and consequences each patient subgroup was subject to (Fig. 5c,e). To score the biological processes associated with each patient subgroup, we used the score_genes function from scanpy applied to curated protein-marker sets derived from the IMC panels (rather than transcriptomic data), scoring each patient for hallmark EMP, fibrosis, and angiogenesis programs (Fig. 5c). For the assessment of patient risk, we calculated the observed frequency of histological subtypes for each radiology and patient subgroup. The subsequent conditional probability was calculated by normalizing the observed frequency for radiology and patient subgroups jointly.
+We performed scoring and conditional risk assessment to elucidate the meaning and consequences each patient subgroup was subject to (Fig. 5c,e). To score the biological processes associated with each patient subgroup, we used the score_genes function from scanpy applied to curated protein-marker sets derived from the IMC panels (rather than transcriptomic data), scoring each patient for hallmark EMP, fibrosis, and angiogenesis programs (Fig. 5c). For the assessment of patient risk, we calculated the observed frequency of histological subtypes for each radiology and patient subgroup. The subsequent conditional probability was calculated by normalizing the observed frequency for radiology and patient subgroups jointly. Odds ratios for IAC were estimated by logistic regression (statsmodels) with Group 4 versus all other patients as the exposure and, in successive models, tumor size (clinical, cm), age, sex, smoking status (ever versus never), and radiologic class (PNS, PS, S) as covariates (Supplementary Fig. 7c); radiology-stratified association was summarized with a Mantel–Haenszel common odds ratio. To account for Group 4 being the most enriched of four groups, its Fisher p-value was compared with the minimum p-value across the four groups under 5,000 permutations of histologic labels. A continuous fibrotic/immune-poor score was computed per patient as the mean z-scored density of fibroblasts and mesenchymal-like cells minus the mean z-scored density of B, CD4 T, CD8 T, regulatory T and NK cells, and entered into logistic regression per standard deviation. Analysis code is provided in the code repository.
 
 **Spatial Transcriptomic Validation**
 
@@ -95,6 +95,12 @@ Illustration visualizing the two panels of adjacent z-stack ROI. **a**) Visualiz
 **Supplementary Fig. 6: Cellular characterization of niches and their functions.**
 
 **a**) Cellular composition of detected niches for the immune tailored panel. **b**) Cellular composition of detected niches for the tumor tailored panel.
+
+<img src="manuscript/nc-v2/figures/supp_fig7_robustness.png" style="width:6.5in;height:2.35in" />
+
+**Supplementary Fig. 7: Robustness of the fibrotic patient subgroup.**
+
+**a**) Mean silhouette width of Ward re-clustering of patient-level cell-type densities for k = 2–8; the dashed line marks k = 4. Silhouette widths are low throughout (0.07–0.12), indicating that patients form a continuum rather than discrete clusters. **b**) Distribution of the odds ratio for invasive adenocarcinoma (IAC) in the fibrotic cluster across 500 bootstrap resamples of patients, with re-clustering and re-identification of the fibrotic cluster in each; the dashed line marks an odds ratio of 1. **c**) Odds ratio (95% confidence interval) for IAC in Group 4 versus all other patients, unadjusted and adjusted for tumor size, age, sex, smoking status, and radiologic class; n = 122, 115, 112, 116 and 106 patients with complete data in the five models.
 
 **Supplementary Table**
 
@@ -142,3 +148,29 @@ Illustration visualizing the two panels of adjacent z-stack ROI. **a**) Visualiz
 | 38          | Ir193     | DNA2            | DNA2             |
 | 39          | Pt196     | EMPTY           | αSMA             |
 | 40          | Pt198     | EMPTY           | PanCytokeratin   |
+
+**Supplementary Table 2. Cell-population density changes with and without accounting for patient.** Benjamini–Hochberg-adjusted p-values (q) for ROI-level pairwise Mann–Whitney U tests (as in Figs. 2–3), linear mixed-effects models with a random intercept per patient, and patient-level Spearman trend tests, for the immune, stromal and epithelial populations of Figs. 2–3. N, adjacent normal; AIS, adenocarcinoma in situ; MIA, minimally invasive adenocarcinoma; IAC, invasive adenocarcinoma. Panels G and H refer to the tumor-tailored and immune-tailored IMC panels. Trend tests across AIS, MIA and IAC; q < 0.05 is considered significant.
+
+| Panel | Cell population | N→AIS, ROI Mann–Whitney | N→AIS, mixed model | AIS→IAC, ROI Mann–Whitney | AIS→IAC, mixed model | Trend AIS<MIA<IAC, mixed model | Trend AIS<MIA<IAC, patient-level Spearman |
+|---|---|---|---|---|---|---|---|
+| G | B | <0.001 | <0.001 | 0.155 | 0.298 | 0.382 | 0.132 |
+| G | CD4 T | <0.001 | <0.001 | 0.001 | 0.132 | 0.057 | 0.018 |
+| G | CD8 T | <0.001 | <0.001 | 0.026 | 0.423 | 0.645 | 0.069 |
+| G | T reg | <0.001 | <0.001 | 0.036 | 0.022 | 0.057 | 0.027 |
+| G | NK | <0.001 | <0.001 | 0.844 | 0.727 | 0.853 | 0.803 |
+| G | Macrophage | <0.001 | <0.001 | 0.290 | 0.740 | 0.615 | 0.357 |
+| G | Endothelial | <0.001 | <0.001 | 0.066 | 0.603 | 0.646 | 0.266 |
+| G | Fibroblast (aSMA+) | <0.001 | <0.001 | 0.001 | 0.123 | 0.041 | 0.053 |
+| G | Mesenchymal-like | <0.001 | <0.001 | <0.001 | <0.001 | <0.001 | <0.001 |
+| G | Epithelial-like | <0.001 | <0.001 | 0.082 | 0.027 | 0.042 | 0.069 |
+| H | B | 0.011 | 0.071 | 0.007 | 0.027 | 0.065 | 0.026 |
+| H | CD4 T | <0.001 | <0.001 | 0.096 | 0.904 | 0.740 | 0.173 |
+| H | CD8 T | <0.001 | <0.001 | 0.068 | 0.164 | 0.253 | 0.093 |
+| H | Mast | <0.001 | <0.001 | 0.385 | 0.921 | 0.877 | 0.566 |
+| H | Monocyte | 0.008 | 0.008 | 0.004 | 0.049 | 0.088 | 0.036 |
+| H | PMN-MDSC | <0.001 | <0.001 | 0.177 | 0.141 | 0.253 | 0.260 |
+| H | Macrophage | <0.001 | <0.001 | 0.531 | 0.794 | 0.762 | 0.608 |
+| H | Endothelial | <0.001 | <0.001 | 0.134 | 0.990 | 0.776 | 0.266 |
+| H | Fibroblast (aSMA+) | <0.001 | <0.001 | <0.001 | 0.083 | 0.039 | 0.002 |
+| H | Epi. RAGE+ | <0.001 | <0.001 | 0.027 | 0.010 | 0.097 | 0.128 |
+| H | Epi. PanCK+ | <0.001 | <0.001 | 0.025 | 0.012 | 0.071 | 0.069 |
