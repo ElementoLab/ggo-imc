@@ -13,8 +13,8 @@ RADIO_COLORS = {"PNS": "#C8C8C8", "PS": "#999999", "S": "#666666"}
 
 # Patient groups (k-means, k=4). Group 2 (n=3) is exploratory.
 GROUP_ORDER = ["Group1", "Group2", "Group3", "Group4"]
-GROUP_COLORS = {"Group1": "#7BA382", "Group2": "#F0A868", "Group3": "#E84A5F", "Group4": "#2A363B"}
-GROUP_TEXT_COLORS = {"Group1": "#4F7F58", "Group2": "#C77D2E", "Group3": "#C23A4E", "Group4": "#2A363B"}  # darker, for text on white
+GROUP_COLORS = {"Group1": "#7BA382", "Group2": "#17A2B8", "Group3": "#8E44AD", "Group4": "#2A363B"}  # none resembles stage colors
+GROUP_TEXT_COLORS = {"Group1": "#4F7F58", "Group2": "#0E7C8C", "Group3": "#6C3483", "Group4": "#2A363B"}  # darker, for text on white
 
 # Annotation tracks
 MUT_WT = "#E0E0E0"

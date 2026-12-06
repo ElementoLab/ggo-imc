@@ -48,8 +48,8 @@ axC.axis("off"); cax=axC.inset_axes([0.15,0.55,0.25,0.4]); cb=fig.colorbar(im,ca
 kw=dict(frameon=False,fontsize=7,title_fontsize=7,alignment="left",handlelength=1.2,columnspacing=1.0,handletextpad=.5)
 Y=-0.045
 l1=axH.legend(handles=[Patch(color=c,label=k) for k,c in HC.items()]+[Patch(color=c,label=k) for k,c in RADIO_COLORS.items()],loc="upper left",bbox_to_anchor=(0.0,Y),ncol=3,title="Histology / radiology",**kw); axH.add_artist(l1)
-l2=axH.legend(handles=[Patch(color=MUT_COLORS["EGFR"],label="Mutated"),Patch(color=MUT_WT,label="Wild-type"),Patch(facecolor="white",edgecolor="k",lw=.6,label="N/A (white)")],loc="upper left",bbox_to_anchor=(0.30,Y),ncol=3,title="EGFR / KRAS / RBM10 / TP53 (mutated = gene-specific color)",**kw); axH.add_artist(l2)
-l3=axH.legend(handles=[Patch(color=c,label=k.replace(" smokes","")) for k,c in SMOKING_COLORS.items()]+[Patch(color=SEX_COLORS["F"],label="Female"),Patch(color=SEX_COLORS["M"],label="Male")],loc="upper left",bbox_to_anchor=(0.70,Y),ncol=3,title="Smoking / sex",**kw)
+l2=axH.legend(handles=[Patch(color=c,label=g+" mut.") for g,c in MUT_COLORS.items()]+[Patch(color=MUT_WT,label="Wild-type"),Patch(facecolor="white",edgecolor="k",lw=.6,label="N/A (white)")],loc="upper left",bbox_to_anchor=(0.27,Y),ncol=3,title="Mutation tracks",**kw); axH.add_artist(l2)
+l3=axH.legend(handles=[Patch(color=c,label=k.replace(" smokes","")) for k,c in SMOKING_COLORS.items()]+[Patch(color=SEX_COLORS["F"],label="Female"),Patch(color=SEX_COLORS["M"],label="Male")],loc="upper left",bbox_to_anchor=(0.72,Y),ncol=3,title="Smoking / sex",**kw)
 # ---------------- b: microscopy crop from original figure
 img=Image.open(R+"manuscript/nc-v2/_media/02_ggo_figures_main/media/image5.png").convert("RGB").crop((70,1196,2205,1735))
 axB=fig.add_subplot(gs[1]); axB.imshow(img); axB.axis("off")
@@ -74,7 +74,7 @@ for i,c in enumerate(cols):
         else: ax.scatter(np.full(len(v),j)+np.linspace(-.1,.1,len(v)),v,s=14,c=GC[k],edgecolor="k",lw=.5,zorder=3)
     ax.set_xticks(range(4)); ax.set_xticklabels([f"G{k[-1]}\n{N[k]}" for k in G],fontsize=7); ax.set_ylabel(f"{c} score (z)",fontsize=8); ax.spines[["top","right"]].set_visible(False)
     allv=S[c].values; ax.set_ylim(allv.min()-.35,allv.max()+.35)
-    kw=stats.kruskal(*[S.loc[obs.Group==k,c].values for k in ["Group1","Group3","Group4"]]).pvalue; ax.set_title("KW p"+("<0.001" if kw<1e-3 else f"={kw:.3f}"),fontsize=6.5,pad=3)
+    kw=stats.kruskal(*[S.loc[obs.Group==k,c].values for k in ["Group1","Group3","Group4"]]).pvalue; ax.set_title("KW p (G1/G3/G4)\n"+("<0.001" if kw<1e-3 else f"={kw:.3f}"),fontsize=6.5,pad=3)
 # ---------------- d: ROI PCA ; e: conditional probability
 sub2=gridspec.GridSpecFromSubplotSpec(1,2,subplot_spec=gs[3],width_ratios=[1,1.55],wspace=0.18)
 pca=ad.read_h5ad(R+"results/roi_pca.h5ad"); sc.pp.scale(pca); sc.pp.pca(pca); P=pca.obsm["X_pca"].copy(); P[:,0]*=-1
