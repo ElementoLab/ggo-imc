@@ -208,9 +208,9 @@ for j, (k, t) in enumerate(row_a):
 for j, (k, t) in enumerate(row_b):
     ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
     if j == 0: LI(ax, "b", dx=-.6, dy=.12)
-ax = A(0.35, 1.48, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
-ax = A(2.4, 1.38, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
-ax = A(0.35, 0.12, 3.3, 1.25); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
+ax = A(0.35, 1.28, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
+ax = A(2.4, 1.16, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
+ax = A(0.35, -0.02, 3.3, 1.2); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
 ax = A(4.1, 2.62, 3.2, 5.0); crop("image3.png", (1330, 100, 2357, 1633), ax, pad_top=70); LI(ax, "f", dx=0, dy=-.17)
 ax = A(4.0, 1.0, 3.35, 1.3); crop("image3.png", (1304, 1700, 2365, 2060), ax); LI(ax, "g", dx=0, dy=.02)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
