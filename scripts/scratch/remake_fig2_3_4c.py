@@ -176,7 +176,6 @@ for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocy
     if j == 0: L(fig, ax, "j", dx=-.075)
 ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (12, 1298, 312, 1622), ax, white=(0, 0, 38, 36)); L(fig, ax, "k", dx=-.04, dy=-.005)
 ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32)); L(fig, ax, "l", dx=-.03, dy=-.005)
-ax.text(.5, -.03, "panel l: statistics as in the original figure (ROI-level Mann–Whitney p); cluster labels not archived, not recomputed", transform=ax.transAxes, ha="center", va="top", fontsize=4.8, color="#a00")
 ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.06)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages")
 fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf"); plt.close(fig)
