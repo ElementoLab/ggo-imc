@@ -22,6 +22,7 @@ JOBS = [  # (source md, output stem)
     ("baseline/02_ggo_figures_main.md", "ggo_figures_main_nc-v2"),
     ("baseline/03_ggo_table1.md", "ggo_table1_nc-v2"),
     ("text/supplementary.md", "ggo_supplementary_nc-v2"),
+    ("text/cover_letter_npo.md", "ggo_cover_letter_npo"),
 ]
 IMG = re.compile(r'<img\s+src="([^"]+)"([^>]*?)/?>', re.S)
 WIDTH = re.compile(r"width:\s*([\d.]+)in")
