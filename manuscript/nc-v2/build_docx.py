@@ -140,6 +140,18 @@ def override_fig5(raw):
     return raw[:i] + block + tail
 
 
+def override_fig(raw, n, img, w, h):
+    """Swap Fig. n image (v2 patient-aware remake) and its legend (from figures/legends_main.md)."""
+    i = raw.index(f"media/image{n}.png"); i = raw.rfind("<img", 0, i)
+    t = raw.index(f"**Figure {n}:", i); j = raw.index("\n", t); title = raw[t:j].strip()
+    legends = open(os.path.join(HERE, "figures", "legends_main.md"), encoding="utf-8").read()
+    k = legends.index(f"**Figure {n}:"); k = legends.index("\n", k)
+    e = min([x for x in (legends.find("\n\n<img", k), legends.find("\n\n**Figure", k)) if x != -1] or [len(legends)])
+    body = legends[k:e].strip()
+    rest = raw[j:]; m = rest.find("\n\n<img"); tail = rest[m:] if m != -1 else ""
+    return raw[:i] + f'<img src="{img}" style="width:{w}in;height:{h}in" />\n\n{title}\n\n{body}\n' + tail
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--date", default=datetime.date.today().strftime("%Y%m%d"))
     date = ap.parse_args().date
@@ -148,6 +160,8 @@ def main():
         raw = open(os.path.join(HERE, src), encoding="utf-8").read()
         if stem == "ggo_figures_main_nc-v2":
             raw = override_fig5(raw)
+            raw = override_fig(raw, 2, 'manuscript/nc-v2/figures/fig2_v2.png', 6.5, 8.26)
+            raw = override_fig(raw, 3, 'manuscript/nc-v2/figures/fig3_v2.png', 6.5, 6.68)
         text = sup_sub(md_images(raw))
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, dir=tempfile.gettempdir()) as f:
             f.write(text); tmp = f.name
