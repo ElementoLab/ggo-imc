@@ -8,3 +8,9 @@
 | Groups are discrete | Results | silhouette 0.07-0.12 | Weak; framed as continuum, continuous score added |
 | Published grouping regenerable | Methods | ARI 0.49 from stored matrices | NOT verified - author action |
 | CD8 T rises across progression (patient-level) | Results/Fig 2 | q=0.07 patient-level | Check Fig 2 ROI-level vs patient-level wording |
+| Lymphocytes (B, CD4, CD8) largest rise N->AIS, adj p=1.78e-11 | Results/Fig 2c | repro/roi_mixed_models.md | Holds at ROI level and under patient random-intercept LMM (q<1e-7; panel H B q=0.07) |
+| Gradual changes across tumor subtypes p<=0.03 | Results/Fig 2c | same | Weakened: only partly retained in LMM; CD8 not supported; text revised |
+| Treg~CD8 rho 0.65, Treg~CD4 rho 0.66 | Results/Fig 2e | same | Reproduced (0.67/0.67); stage-adjusted 0.44/0.42; text revised |
+| Endothelial/aSMA+/vimentin+ increase, 'strengthen' with progression, adj p<=0.046 | Results/Fig 3a | same | aSMA+ and vimentin+ hold within tumors; endothelial fails within tumors (q>=0.65); text revised |
+| Mast, PMN-MDSC acute early rise, plateau | Results/Fig 2j-k | same | Holds |
+| Unit of analysis for density tests | Methods | scripts/celltype_differential_abundance.py | ROI (clustering ignored); LMM sensitivity analysis added |
