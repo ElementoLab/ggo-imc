@@ -14,3 +14,6 @@
 | Endothelial/aSMA+/vimentin+ increase, 'strengthen' with progression, adj p<=0.046 | Results/Fig 3a | same | aSMA+ and vimentin+ hold within tumors; endothelial fails within tumors (q>=0.65); text revised |
 | Mast, PMN-MDSC acute early rise, plateau | Results/Fig 2j-k | same | Holds |
 | Unit of analysis for density tests | Methods | scripts/celltype_differential_abundance.py | ROI (clustering ignored); LMM sensitivity analysis added |
+| Fibrotic/immune-poor axis associated with IAC, replicated by two independent panels | Abstract, Results | OR 1.9 (1.2-2.9); panel G 1.9, H 1.6; rho(G,H)=0.62 | Supported (headline claim, replaces Group 4 as primary) |
+| Axis unrelated to CT class | Abstract, Results | Kruskal p 0.51/0.09/0.13; PNS-only OR 1.9 (0.9-3.7) n.s. | Supported for association; within-PNS added value unproven |
+| Four discrete groups are reproducible | Results | per-panel Ward ARI(G,H)=0.09 | NOT supported; groups are descriptive only |
