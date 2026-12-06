@@ -26,3 +26,9 @@ Script: `scripts/scratch/group4_robustness.py`. Outputs: `results/robustness/*.c
 - LRT radiology vs radiology+score: chi2=7.55, p=0.006; AIC 127.9 -> 122.3. Repeated 5-fold CV AUC 0.718 -> 0.763 (gain 0.044; split-to-split spread -0.10..0.16, >0 in 74% of splits) - modest, do not overclaim.
 - Ordinal AIS<MIA<IAC: score alone OR/SD 1.36 (0.97-1.90) p=0.07; with radiology 2.34 (1.04-5.28) p=0.04 (suppression; not used as a headline).
 - Score higher in TP53-mut (p=0.002) and EGFR-mut (p=0.017); not KRAS/RBM10. Full adjustment (radiology, EGFR/KRAS/TP53, smoking, size) OR 1.71 (0.93-3.12), p=0.083, n=95. Disclosed in Results/limitations.
+
+## Group derivation recovered (scripts/scratch/kmeans_reproduction.py)
+- R script not found (scripts/exploratory .Rmd is a stub; results/heatmap_data.csv holds exported labels only). Inference: published Groups = k-means (k=4) on z-scored 16-celltype matrix (patient_celltype_broad_density.h5ad), e.g. ComplexHeatmap km=4 (single random start, seed unrecorded).
+- Deterministic 200-start k-means: ARI 0.74 vs published; Group 4 Jaccard 0.92 (24/25), Group 1 39/40, Group 3 44/52, Group 2 (n=7) not recovered. Hierarchical best ARI 0.49.
+- Fragility: single-start k-means recovers G4 (J>=0.9) in 4% of 500 seeds; seed-to-seed ARI median 0.35. The Group 4 *definition* is seed-dependent; the fibrotic *axis* (continuous score, cross-panel) is not.
+- Deterministic fibrotic cluster: n=25, IAC 52% vs 23%, OR 3.69, p=0.0061, PNS 52% vs 49% - same as published.
