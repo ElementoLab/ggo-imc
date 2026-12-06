@@ -21,3 +21,8 @@ Script: `scripts/scratch/group4_robustness.py`. Outputs: `results/robustness/*.c
 - Panels G/H are independent antibody sets on the same 122 patients. Per-panel fibrotic/immune-poor scores: rho=0.62 (p=3.5e-14). IAC OR/SD: G 1.90 (1.24-2.92), H 1.62 (1.08-2.44), combined 1.89 (1.23-2.91; bootstrap 1.28-3.19); +size 1.94 (1.23-3.08). Not significantly related to radiology (Kruskal p 0.51 / 0.09 / 0.13). Within PNS only OR 1.85 (0.93-3.70), p=0.08 (n=61).
 - Discrete groups do NOT replicate across panels: Ward k=4 per panel ARI(G,H)=0.09. "Concordant high in both panels" subgroup IAC 35% vs 26%, p=0.36 (not significant).
 - Decision: claim moved from "Group 4" to the continuous cross-panel axis. A z-within-panel merged reconstruction gave a larger fibrotic cluster (n=54) with OR 6.1 but 39% vs 59% PNS (CT-visible); NOT adopted (outcome-selected, contradicts CT-blind framing, forking-paths risk). Reported here for transparency.
+
+## Incremental value & confounding (scripts/scratch/incremental_value.py; n=116 with radiology)
+- LRT radiology vs radiology+score: chi2=7.55, p=0.006; AIC 127.9 -> 122.3. Repeated 5-fold CV AUC 0.718 -> 0.763 (gain 0.044; split-to-split spread -0.10..0.16, >0 in 74% of splits) - modest, do not overclaim.
+- Ordinal AIS<MIA<IAC: score alone OR/SD 1.36 (0.97-1.90) p=0.07; with radiology 2.34 (1.04-5.28) p=0.04 (suppression; not used as a headline).
+- Score higher in TP53-mut (p=0.002) and EGFR-mut (p=0.017); not KRAS/RBM10. Full adjustment (radiology, EGFR/KRAS/TP53, smoking, size) OR 1.71 (0.93-3.12), p=0.083, n=95. Disclosed in Results/limitations.

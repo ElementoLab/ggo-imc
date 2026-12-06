@@ -17,3 +17,5 @@
 | Fibrotic/immune-poor axis associated with IAC, replicated by two independent panels | Abstract, Results | OR 1.9 (1.2-2.9); panel G 1.9, H 1.6; rho(G,H)=0.62 | Supported (headline claim, replaces Group 4 as primary) |
 | Axis unrelated to CT class | Abstract, Results | Kruskal p 0.51/0.09/0.13; PNS-only OR 1.9 (0.9-3.7) n.s. | Supported for association; within-PNS added value unproven |
 | Four discrete groups are reproducible | Results | per-panel Ward ARI(G,H)=0.09 | NOT supported; groups are descriptive only |
+| Axis adds to radiology for IAC | Abstract, Results | LRT p=0.006; AIC 127.9->122.3; CV AUC 0.72->0.76 | Supported (modest AUC gain) |
+| Axis independent of genotype | Results | OR 1.7 (0.9-3.1) after EGFR/KRAS/TP53+smoking; score higher in TP53/EGFR-mut | Imprecise; disclosed |
