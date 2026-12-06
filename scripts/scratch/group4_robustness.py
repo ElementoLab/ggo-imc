@@ -16,13 +16,15 @@ import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
 R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"
-OUT = R + "results/robustness/"; import os; os.makedirs(OUT, exist_ok=True)
+import os
+OUT = R + "results/robustness" + os.environ.get("RUN_TAG", "") + "/"; os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(0)
 log = []
 def P(*a):
     s = " ".join(str(x) for x in a); print(s); log.append(s)
 
-a = ad.read_h5ad(R + "results/patient_celltype_broad_density_group.h5ad")
+import sys; GROUP_FILE = os.environ.get("GROUP_FILE", "patient_celltype_broad_density_group.h5ad"); TAG = os.environ.get("RUN_TAG", "")
+a = ad.read_h5ad(R + "results/" + GROUP_FILE)
 X = pd.DataFrame(a.X.toarray() if hasattr(a.X, "toarray") else a.X, index=a.obs_names, columns=a.var_names)
 obs = a.obs.copy(); obs["Group"] = obs["Group"].astype(str)
 
@@ -179,11 +181,12 @@ from sklearn.metrics import roc_auc_score
 P("    fibrosis-score AUC for IAC:", round(roc_auc_score(obs.IAC, obs.fib_score), 3))
 
 # ---- figure
-fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.97))
 ax[0].plot(sil.index, sil.values, "o-"); ax[0].axvline(4, ls="--", c="r"); ax[0].set(xlabel="k", ylabel="silhouette", title="Choice of k")
 ax[1].hist(np.log2(ors), bins=30); ax[1].axvline(0, ls="--", c="gray"); ax[1].set(xlabel="log2 OR (IAC in fibrotic cluster, bootstrap)", title="Bootstrap: recluster, re-identify")
 d = adj.loc["G4"].reset_index(drop=True); yy = np.arange(len(d))[::-1]
 ax[2].errorbar(d.OR, yy, xerr=[d.OR - d.lo, d.hi - d.OR], fmt="o"); ax[2].axvline(1, ls="--", c="gray"); ax[2].set_xscale("log")
 ax[2].set_yticks(yy); ax[2].set_yticklabels(d.model, fontsize=7); ax[2].set(xlabel="OR for IAC (Group 4 vs rest)", title="Adjusted association")
-plt.tight_layout(); os.makedirs(R + "figures/exploratory", exist_ok=True); plt.savefig(R + "figures/exploratory/group4_robustness.pdf")
+plt.tight_layout(); os.makedirs(R + "figures/exploratory", exist_ok=True); plt.savefig(R + "figures/exploratory/group4_robustness" + TAG + ".pdf")
+if os.environ.get("SUPP_FIG7"): plt.savefig(os.environ["SUPP_FIG7"], dpi=250)
 open(OUT + "summary.txt", "w").write("\n".join(log))

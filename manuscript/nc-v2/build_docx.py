@@ -124,12 +124,31 @@ def postprocess(path):
     return n_hl
 
 
+def override_fig5(raw):
+    """Swap Fig. 5 image + legend for the v2 figure (deterministic k-means groups); other figures untouched.
+    Legend text comes from figures/legends_main.md; image from figures/fig5_v2.png."""
+    img = 'manuscript/nc-v2/figures/fig5_v2.png'
+    i = raw.index("media/image5.png"); i = raw.rfind("<img", 0, i)
+    j = raw.index("\n", raw.index("**Figure 5:", i))          # end of Figure 5 title line
+    legends = open(os.path.join(HERE, "figures", "legends_main.md"), encoding="utf-8").read()
+    k = legends.index("**Figure 5:"); body = legends[legends.index("\n\n", k):].strip()
+    end = body.find("\n\n**Figure") if "\n\n**Figure" in body else len(body)
+    block = f'<img src="{img}" style="width:4.9in;height:6.96in" />\n\n**Figure 5: Patient stratification based on the cellular architecture of LUAD lesions.**\n\n{body[:end]}\n'
+    # drop the old legend paragraph (up to the next blank-line-separated block or EOF)
+    rest = raw[j:]; m = rest.find("\n\n", 2); m2 = rest.find("\n\n", m + 2) if m != -1 else -1
+    tail = rest[m2:] if m2 != -1 else ""
+    return raw[:i] + block + tail
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--date", default=datetime.date.today().strftime("%Y%m%d"))
     date = ap.parse_args().date
     os.makedirs(BUILD, exist_ok=True)
     for src, stem in JOBS:
-        text = sup_sub(md_images(open(os.path.join(HERE, src), encoding="utf-8").read()))
+        raw = open(os.path.join(HERE, src), encoding="utf-8").read()
+        if stem == "ggo_figures_main_nc-v2":
+            raw = override_fig5(raw)
+        text = sup_sub(md_images(raw))
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, dir=tempfile.gettempdir()) as f:
             f.write(text); tmp = f.name
         out = os.path.join(BUILD, f"{stem}_{date}.docx")

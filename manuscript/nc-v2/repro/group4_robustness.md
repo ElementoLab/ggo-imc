@@ -32,3 +32,11 @@ Script: `scripts/scratch/group4_robustness.py`. Outputs: `results/robustness/*.c
 - Deterministic 200-start k-means: ARI 0.74 vs published; Group 4 Jaccard 0.92 (24/25), Group 1 39/40, Group 3 44/52, Group 2 (n=7) not recovered. Hierarchical best ARI 0.49.
 - Fragility: single-start k-means recovers G4 (J>=0.9) in 4% of 500 seeds; seed-to-seed ARI median 0.35. The Group 4 *definition* is seed-dependent; the fibrotic *axis* (continuous score, cross-panel) is not.
 - Deterministic fibrotic cluster: n=25, IAC 52% vs 23%, OR 3.69, p=0.0061, PNS 52% vs 49% - same as published.
+
+## Deterministic groups adopted (2026-12-06; scripts/scratch/make_det_groups.py, make_fig5_v2.py)
+- New labels: k-means k=4, n_init=200, random_state=0 on z-scored patient_celltype_broad_density (16 cell types); file results/patient_celltype_broad_density_group_det.h5ad (original *_group.h5ad untouched; old labels kept in obs['Group_published']). Agreement with old labels 87.7%.
+- Sizes: G1 42 (34.4%), G2 3 (2.5%), G3 52 (42.6%), G4 25 (20.5%) [old: 40/7/50/25].
+- G1: 22 AIS/16 MIA/4 IAC; PNS 26/PS 8/S 5/unk 3. G2: 1 AIS/2 MIA; all PNS (PMN-MDSC and NK z~+4.5; outlier cluster). G3: 16/18/18; PNS 19/PS 18/S 14/unk 1. G4 unchanged: 5/7/13; PNS 13/PS 5/S 5/unk 2.
+- Group 4 statistics essentially unchanged (RUN_TAG=_det, results/robustness_det/): unadjusted OR 3.69 (1.48-9.24) p=0.0061; +size 3.44 (1.31-9.04); +size/age/sex/smoking 3.31 (1.24-8.81); +radiology 4.07; full 3.17 (0.97-10.3, p=0.056); MH OR 3.52 (1.28-9.65) p=0.011; permutation p=0.0168; size KW p=0.68; fib/mesen in AIS+MIA p=0.0002 / <0.0001; PNS 56.5% vs 51.6%, p=0.82; power unchanged.
+- Changed claims: group sizes/percentages and G1-G3 histology/radiology tallies; G2 now a 3-patient outlier (not "macrophage-enriched"); PCA text no longer calls G1+G2 intermediate; seed-sensitivity wording (single-start recovers G4 in ~5%).
+- Fig 5 v2 notes: panel b microscopy is reused from the original figure (images chosen under the OLD grouping; G2 image in particular may not belong to the new 3-patient G2 - author to confirm or swap). Panel c scores = mean z-scored density of member cell types (scanpy score_genes control-gene subtraction not estimable with 16 features); original used score_genes. Panel a ordering within group = Ward leaf order (no dendrogram drawn).
