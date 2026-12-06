@@ -7,7 +7,7 @@ contrasts, Benjamini-Hochberg across ALL pairwise contrasts within a figure (fam
 Raster-only panels (UMAPs, schematics, IMC images, heatmap, KDE) are cropped from the original figure images.
 Outputs: manuscript/nc-v2/figures/fig2_v2.{png,pdf}, fig3_v2.*, fig4c_v2.*, results/robustness/fig2_3_4c_lmm.csv
 """
-import os, re, warnings, sys
+import os, re, warnings, sys, textwrap
 import numpy as np, pandas as pd, anndata as ad
 from scipy import stats
 import statsmodels.formula.api as smf
@@ -21,8 +21,8 @@ R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG = R + "manuscript
 OUT = R + "results/robustness/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}
-import sys; sys.path.insert(0, "scripts"); from plot_params import PALETTES
-COL = PALETTES["stage"]   # shared palette (scripts/plot_params.py)
+sys.path.insert(0, R + "scripts"); from plot_params import STAGE_COLORS, TCELL_COLORS   # shared palette (scripts/plot_params.py)
+COL = STAGE_COLORS
 PAIRS = [("N", "AIS"), ("AIS", "MIA"), ("MIA", "IAC"), ("AIS", "IAC")]
 CYTOKINE = ['IFNg', 'IL1alpha', 'IL1beta', 'IL1R1', 'IL12p40', 'IL17A', 'IL23p19', 'IL23R']
 
@@ -110,33 +110,41 @@ def stars(q): return "****" if q < 1e-4 else "***" if q < 1e-3 else "**" if q < 
 # ------------------------------------------------------------------ plotting helpers
 from PIL import ImageDraw
 def fx(t): return t.replace("⁺", "$^{+}$").replace("⁻", "$^{-}$")
-def box(ax, key, title, ylabel=None, nbr=None):
+def qf(q):
+    if q >= .01: return f"{q:.2f}"
+    m_, e_ = f"{q:.1e}".split("e"); return f"{m_}×10$^{{{int(e_)}}}$"
+FOOT = ("Boxes: median and IQR; whiskers 1.5×IQR; points: individual ROIs. Brackets: pairwise contrasts from a linear mixed model "
+        "(patient random intercept, log(1+density)), BH q<0.05 only; no bracket = not significant. n = ROIs per stage.")
+def box(ax, key, title, ylabel=None, nbr=None, top_pct=99.5, headroom=1.0):
     d = series[key]; rng = np.random.default_rng(0)
     for i, s in enumerate(ORDER):
         v = d.v[d.stage == s].values
-        ax.boxplot([v], positions=[i], widths=.55, showfliers=False, patch_artist=True, boxprops=dict(facecolor=COL[s], alpha=.45, lw=.5, edgecolor="#444"),
+        ax.boxplot([v], positions=[i], widths=.55, showfliers=False, patch_artist=True, boxprops=dict(facecolor=COL[s], alpha=.55, lw=.5, edgecolor="#444"),
                    medianprops=dict(color="k", lw=1), whiskerprops=dict(lw=.5, color="#444"), capprops=dict(lw=.5, color="#444"))
         ax.scatter(rng.normal(i, .09, len(v)), v, s=1.4, c="#333", alpha=.35, lw=0, zorder=3)
-    ax.set_ylim(0, np.nanpercentile(d.v, 99.5)); span = ax.get_ylim()[1]
+    ax.set_ylim(0, np.nanpercentile(d.v, top_pct) * headroom); span = ax.get_ylim()[1]
     sig = [(a_, b_) for a_, b_ in PAIRS if Q.get((key, f"{a_}-{b_}"), 1) < .05]
     for j, (a_, b_) in enumerate(sig):
-        q = Q[(key, f"{a_}-{b_}")]; xa, xb = RANK[a_], RANK[b_]; yy = span * (1.03 + j * .10)
+        q = Q[(key, f"{a_}-{b_}")]; xa, xb = RANK[a_], RANK[b_]; yy = span * (1.04 + j * .11)
         ax.plot([xa, xa, xb, xb], [yy - span * .015, yy, yy, yy - span * .015], c="k", lw=.4, clip_on=False)
         ax.text((xa + xb) / 2, yy - span * .005, stars(q), ha="center", va="bottom", fontsize=5.5, clip_on=False)
-    ax.set_title(fx(title), fontsize=6.5, pad=5 + 8.5 * max(len(sig) if nbr is None else nbr, 1) + 2)
-    ax.set_xticks(range(4)); ax.set_xticklabels([f"{s}\n{NROI[key][s]}" for s in ORDER], fontsize=5.5)
+    ax.set_title(fx(title), fontsize=6.5, pad=5 + 8.5 * max(len(sig) if nbr is None else nbr, 1) + 3)
+    ax.set_xticks(range(4)); ax.set_xticklabels([f"{s}\n{NROI[key][s]}" for s in ORDER], fontsize=5.5); ax.set_xlabel("n = ROIs", fontsize=4.6, labelpad=1)
     qt = Q.get((key, "trend"), np.nan)
-    ax.text(.5, -.40, f"tumor trend q={qt:.2g}", transform=ax.transAxes, ha="center", fontsize=5, color="#333")
-    if ylabel: ax.set_ylabel(fx(ylabel), fontsize=6.5)
+    ax.text(.5, -.66, f"tumor trend (AIS<MIA<IAC)\nq = {qf(qt)}", transform=ax.transAxes, ha="center", va="top", fontsize=4.8, color="#333", linespacing=1.2)
+    if ylabel: ax.set_ylabel(fx(ylabel), fontsize=6)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
     ax.tick_params(length=2, width=.5, labelsize=6)
-def crop(name, box_, ax, white=None):
+def crop(name, box_, ax, white=None, swap_rb=False, pad_top=0, text=None):
     im = Image.open(MEDIA + name).convert("RGB").crop(box_)
     if white: ImageDraw.Draw(im).rectangle(white, fill=(255, 255, 255))
+    if swap_rb: r_, g_, b_ = im.split(); im = Image.merge("RGB", (b_, g_, r_))
     ax.imshow(im); ax.axis("off")
+    if pad_top: ax.set_ylim(im.height, -pad_top)
+    for (x_, y_, t_, kw) in (text or []): ax.text(x_, y_, t_, **kw)
 def L(fig, ax, s, dx=-.045, dy=.012):
     b = ax.get_position(); fig.text(b.x0 + dx, b.y1 + dy, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
-DEN = "Cell density (cells/mm²)"
+DEN = "Cell density (cells/mm²)"; DENs = "cells/mm²"
 def counts_table():
     out = {}
     for lab, keys in (("G", ["f2_B", "f2_Treg"]), ("H", ["f2_Mast", "f2_Cytokine+ T"])):
@@ -145,66 +153,73 @@ def counts_table():
 CT = counts_table(); print("ROIs/patients per stage (panel G, panel H):", CT)
 
 # ================================================================== FIG 2
-fig = plt.figure(figsize=(7.4, 9.4)); gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.975, bottom=.045, hspace=.95, wspace=2.0,
-                                                               height_ratios=[1.0, 1.25, 1.25, 1.25, 1.0, 1.25])
+fig = plt.figure(figsize=(7.4, 10.6)); gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.98, bottom=.085, hspace=1.45, wspace=2.2,
+                                                               height_ratios=[1.0, 1.25, 1.3, 1.25, 1.5, 1.25])
 ax = fig.add_subplot(gs[0, 0:4]); crop("image2.png", (15, 55, 365, 350), ax, white=(0, 0, 38, 42)); L(fig, ax, "a", dx=-.04, dy=-.005)
-ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 362), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
+ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 373), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
 for j, (k, t) in enumerate((("B", "B"), ("CD8 T", "CD8 T"), ("CD4 T", "CD4 T"))):
-    ax = fig.add_subplot(gs[1, 2 * j:2 * j + 2]); box(ax, "f2_" + k, t, DEN if j == 0 else None)
+    ax = fig.add_subplot(gs[1, 2 * j:2 * j + 2]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "c", dx=-.06)
-ax = fig.add_subplot(gs[1, 6:8]); box(ax, "f2_Treg", "FoxP3⁺ CD4 T (Treg)", DEN); L(fig, ax, "d", dx=-.06)
-ax = fig.add_subplot(gs[1, 9:12]); L(fig, ax, "e", dx=-.06)
-g_ = G.dropna(subset=["patient"]).copy(); gb = Gb.reindex(g_.index); cols = {"CD4 T": "#0072B2", "CD8 T": "#D55E00"}; lines = ["ρ: ROI / stage-adj. / within-patient"]
+ax = fig.add_subplot(gs[1, 6:8]); box(ax, "f2_Treg", "FoxP3⁺ CD4 T (Treg)", DEN); L(fig, ax, "d", dx=-.075)
+ax = fig.add_subplot(gs[1, 9:12]); L(fig, ax, "e", dx=-.075)
+g_ = G.dropna(subset=["patient"]).copy(); gb = Gb.reindex(g_.index); cols = {"CD4 T": TCELL_COLORS["CD4 T"], "CD8 T": TCELL_COLORS["CD8 T"]}
+lines = ["Spearman ρ: ROI | stage-adj. | within-patient"]; pmax = 0
 for o in ("CD4 T", "CD8 T"):
-    ax.scatter(gb[o], gb["T reg"], s=1.6, c=cols[o], alpha=.45, lw=0, label=o)
+    ax.scatter(gb[o], gb["T reg"], s=1.6, c=cols[o], alpha=.4, lw=0, label=o)
     b = np.polyfit(gb[o], gb["T reg"], 1); xs = np.linspace(0, 900, 20); ax.plot(xs, np.polyval(b, xs), c=cols[o], lw=1)
-    r0 = stats.spearmanr(gb[o], gb["T reg"])[0]
+    r0, p0 = stats.spearmanr(gb[o], gb["T reg"]); pmax = max(pmax, p0)
     rs = stats.spearmanr(gb[o] - gb.groupby(g_.stage.values)[o].transform("mean"), gb["T reg"] - gb.groupby(g_.stage.values)["T reg"].transform("mean"))[0]
     rw = stats.spearmanr(gb[o] - gb.groupby(g_.patient.values)[o].transform("mean"), gb["T reg"] - gb.groupby(g_.patient.values)["T reg"].transform("mean"))[0]
-    lines.append(f"{o}: {r0:.2f} / {rs:.2f} / {rw:.2f}")
-ax.set_xlim(0, 900); ax.set_ylim(0, 95); ax.set_xlabel(DEN, fontsize=6.5); ax.set_ylabel("Treg density (cells/mm²)", fontsize=6.5)
-ax.text(.03, .98, "\n".join(lines), transform=ax.transAxes, va="top", fontsize=4.8); ax.legend(frameon=False, fontsize=5.5, loc="lower right", markerscale=3)
+    lines.append(f"{o}: {r0:.2f} | {rs:.2f} | {rw:.2f}")
+lines.append(f"ROI-level p < {10**np.floor(np.log10(pmax)):.0e} (descriptive)")
+ax.set_xlim(0, 900); ax.set_ylim(0, 105); ax.set_xlabel("CD4 or CD8 T density (cells/mm²)", fontsize=6); ax.set_ylabel("Treg density (cells/mm²)", fontsize=6)
+ax.text(.03, .98, "\n".join(lines), transform=ax.transAxes, va="top", fontsize=4.6, linespacing=1.3)
+lg = ax.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(.5, -.42), ncol=2, markerscale=3, handletextpad=.2)
+for h_ in lg.legend_handles: h_.set_alpha(1)
 ax.set_title(f"Treg vs CD4/CD8 T (ROIs, n={len(gb)})", fontsize=6.5, pad=8); ax.tick_params(labelsize=6, length=2)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax = fig.add_subplot(gs[2, 0:3]); crop("image2.png", (20, 698, 312, 982), ax, white=(0, 0, 38, 30)); L(fig, ax, "f", dx=-.04, dy=-.005)
-ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes", DEN); L(fig, ax, "g", dx=-.06)
-ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T")
-ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg"); L(fig, ax, "h", dx=-.06)
-ax = fig.add_subplot(gs[3, 0:3]); crop("image2.png", (12, 1008, 430, 1295), ax, white=(0, 0, 34, 36)); L(fig, ax, "i", dx=-.04, dy=-.005)
+ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes (H)", DEN); L(fig, ax, "g", dx=-.075)
+ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T (G)", DENs)
+ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (G)", DENs); L(fig, ax, "h", dx=-.075)
+ax = fig.add_subplot(gs[3, 0:3]); crop("image2.png", (12, 1008, 425, 1295), ax, white=(0, 0, 48, 46)); L(fig, ax, "i", dx=-.04, dy=-.005)
 for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocyte", "Monocyte"), ("Macrophage", "Macrophage"))):
-    ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else None)
+    ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "j", dx=-.075)
-ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (12, 1298, 312, 1622), ax, white=(0, 0, 38, 36)); L(fig, ax, "k", dx=-.04, dy=-.005)
+ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (47, 1328, 312, 1622), ax); L(fig, ax, "k", dx=-.02, dy=-.005)
 ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32)); L(fig, ax, "l", dx=-.03, dy=-.005)
-ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.06)
-ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages")
+ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.075)
+ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
+fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
 fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf"); plt.close(fig)
 
 # ================================================================== FIG 3 (explicit inch layout)
-W3, H3 = 7.4, 7.6
+W3, H3, OFF = 7.4, 8.05, 0.35
 fig = plt.figure(figsize=(W3, H3))
-def A(x, y, w, h): return fig.add_axes([x / W3, y / H3, w / W3, h / H3])
+def A(x, y, w, h): return fig.add_axes([x / W3, (y + OFF) / H3, w / W3, h / H3])
 def LI(ax, s, dx=-.5, dy=.02):
-    b = ax.get_position(); fig.text(b.x0 + dx / W3, b.y1 + dy, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
-xs3 = [0.65, 1.85, 3.05]; wb, hb = 0.85, 1.15
+    b = ax.get_position(); fig.text(b.x0 + dx / W3, b.y1 + dy / H3, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
+xs3 = [0.65, 1.85, 3.05]; wb, hb = 0.85, 1.05
 row_a = (("CD31+ cells", "CD31⁺ cells"), ("aSMA+ cells", "αSMA⁺ cells"), ("Vimentin+ cells", "Vimentin⁺ cells"))
 row_b = (("RAGE+ epithelial-like", "RAGE⁺ epithelial-like (H)"), ("PanCK+ tumor-like", "PanCK⁺ tumor-like (H)"), ("PanCK+Ki67+ tumor-like", "PanCK⁺Ki67⁺ tumor-like (G)"))
 for j, (k, t) in enumerate(row_a):
-    ax = A(xs3[j], 5.65, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else None, nbr=2)
-    if j == 0: LI(ax, "a", dx=-.6, dy=.07)
+    ax = A(xs3[j], 5.95, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
+    if j == 0: LI(ax, "a", dx=-.6, dy=.12)
 for j, (k, t) in enumerate(row_b):
-    ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else None, nbr=2)
-    if j == 0: LI(ax, "b", dx=-.6, dy=.07)
-ax = A(0.35, 1.5, 1.95, 0.92); crop("image3.png", (30, 1253, 656, 1547), ax); LI(ax, "c", dx=-.0, dy=.02)
-ax = A(2.45, 1.4, 1.5, 1.05); crop("image3.png", (712, 1190, 1311, 1610), ax, white=(0, 0, 30, 6)); LI(ax, "d", dx=-.0, dy=.02)
-ax = A(0.35, 0.05, 3.5, 1.32); crop("image3.png", (98, 1604, 1300, 2058), ax); LI(ax, "e", dx=-.0, dy=.02)
-ax = A(4.05, 2.62, 3.3, 4.95); crop("image3.png", (1330, 92, 2357, 1633), ax); LI(ax, "f", dx=-.0, dy=-.035)
-ax = A(4.05, 1.2, 3.3, 1.35); crop("image3.png", (1330, 1639, 2357, 2058), ax, white=(0, 0, 45, 48)); LI(ax, "g", dx=-.0, dy=-.03)
+    ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
+    if j == 0: LI(ax, "b", dx=-.6, dy=.12)
+ax = A(0.35, 1.48, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
+ax = A(2.4, 1.38, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
+ax = A(0.35, 0.12, 3.3, 1.25); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
+ax = A(4.1, 2.62, 3.2, 5.0); crop("image3.png", (1330, 100, 2357, 1633), ax, pad_top=70); LI(ax, "f", dx=0, dy=-.17)
+ax = A(4.0, 1.0, 3.35, 1.3); crop("image3.png", (1304, 1700, 2365, 2060), ax); LI(ax, "g", dx=0, dy=.02)
+fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
 fig.savefig(FIG + "fig3_v2.png", dpi=250); fig.savefig(FIG + "fig3_v2.pdf"); plt.close(fig)
 
 # ================================================================== FIG 4c
-fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.7)); fig.subplots_adjust(wspace=.6, bottom=.3, top=.7, left=.1, right=.99)
+fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.7)); fig.subplots_adjust(wspace=.6, bottom=.36, top=.66, left=.1, right=.99)
 for ax, (k, t) in zip(axs, (("Epithelial/tumor", "Epithelial/tumor\nmicroenvironment"), ("Tumor/stroma interface", "Tumor/stroma\ninterface"), ("Tertiary lymphoid structure", "Tertiary lymphoid\nstructure"))):
-    box(ax, "f4_" + k, t, "Area occupied (×10$^{-2}$ mm$^{2}$ per ROI)" if k.startswith("Epi") else None, nbr=3)
+    box(ax, "f4_" + k, t, "Area occupied (×10$^{-2}$ mm$^{2}$ per ROI)" if k.startswith("Epi") else "×10$^{-2}$ mm$^{2}$ per ROI", nbr=3, top_pct=100, headroom=1.04)
+fig.text(.01, .01, "\n".join(textwrap.wrap(FOOT.replace("log(1+density)", "log(1+area)").replace("points: individual ROIs", "points: individual ROIs; raw area plotted"), 150)), fontsize=4.4, color="#333", va="bottom")
 fig.savefig(FIG + "fig4c_v2.png", dpi=250); fig.savefig(FIG + "fig4c_v2.pdf"); plt.close(fig)
 print("done")
