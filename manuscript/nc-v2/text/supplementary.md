@@ -102,6 +102,12 @@ Illustration visualizing the two panels of adjacent z-stack ROI. **a**) Visualiz
 
 **a**) Mean silhouette width of Ward re-clustering of patient-level cell-type densities for k = 2–8; the dashed line marks k = 4. Silhouette widths are low throughout (0.07–0.12), indicating that patients form a continuum rather than discrete clusters. **b**) Distribution of the odds ratio for invasive adenocarcinoma (IAC) in the fibrotic cluster across 500 bootstrap resamples of patients, with re-clustering and re-identification of the fibrotic cluster in each; the dashed line marks an odds ratio of 1. **c**) Odds ratio (95% confidence interval) for IAC in Group 4 versus all other patients, unadjusted and adjusted for tumor size, age, sex, smoking status, and radiologic class; n = 122, 115, 112, 116 and 106 patients with complete data in the five models.
 
+<img src="manuscript/nc-v2/figures/supp_fig8_crosspanel.png" style="width:6.5in;height:2.07in" />
+
+**Supplementary Fig. 8: Cross-panel replication of the fibrotic, immune-poor axis.**
+
+**a**) Fibrotic/immune-poor score computed independently from each IMC panel (panel G: fibroblast and mesenchymal-like minus CD4 T, CD8 T, regulatory T and NK cell densities; panel H: fibroblast minus CD4 T, CD8 T and B cell densities; each z-scored within panel), one point per patient (n = 122), colored by histology; dashed line, linear fit; Spearman ρ = 0.62, p = 3.5 × 10⁻¹⁴. **b**) Combined score by histologic class (box, median and interquartile range; points, patients). **c**) Odds ratio (95% confidence interval) for invasive adenocarcinoma per standard deviation of the score, by panel, for the combined score, after adjustment for tumor size, and within pure non-solid (PNS) nodules only (n = 122, 122, 122, 115 and 61).
+
 **Supplementary Table**
 
 **Supplementary Table 1. List of antibodies used for Imaging Mass Cytometry data acquisition (tumor and immune panels)**
