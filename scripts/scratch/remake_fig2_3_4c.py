@@ -160,7 +160,7 @@ ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 373), ax);
 for j, (k, t) in enumerate((("B", "B"), ("CD8 T", "CD8 T"), ("CD4 T", "CD4 T"))):
     ax = fig.add_subplot(gs[1, 2 * j:2 * j + 2]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "c", dx=-.06)
-ax = fig.add_subplot(gs[1, 6:8]); box(ax, "f2_Treg", "FoxP3⁺ CD4 T (Treg)", DEN); L(fig, ax, "d", dx=-.075)
+ax = fig.add_subplot(gs[1, 6:8]); box(ax, "f2_Treg", "FoxP3⁺ CD4 T (Treg)", DEN); L(fig, ax, "d", dx=-.045, dy=.022)
 ax = fig.add_subplot(gs[1, 9:12]); L(fig, ax, "e", dx=-.075)
 g_ = G.dropna(subset=["patient"]).copy(); gb = Gb.reindex(g_.index); cols = {"CD4 T": TCELL_COLORS["CD4 T"], "CD8 T": TCELL_COLORS["CD8 T"]}
 lines = ["Spearman ρ: ROI | stage-adj. | within-patient"]; pmax = 0
@@ -172,7 +172,7 @@ for o in ("CD4 T", "CD8 T"):
     rw = stats.spearmanr(gb[o] - gb.groupby(g_.patient.values)[o].transform("mean"), gb["T reg"] - gb.groupby(g_.patient.values)["T reg"].transform("mean"))[0]
     lines.append(f"{o}: {r0:.2f} | {rs:.2f} | {rw:.2f}")
 lines.append(f"ROI-level p < {10**np.floor(np.log10(pmax)):.0e} (descriptive)")
-ax.set_xlim(0, 900); ax.set_ylim(0, 105); ax.set_xlabel("CD4 or CD8 T density (cells/mm²)", fontsize=6); ax.set_ylabel("Treg density (cells/mm²)", fontsize=6)
+ax.set_xlim(0, 900); ax.set_ylim(0, 150); ax.set_xlabel("CD4 or CD8 T density (cells/mm²)", fontsize=6); ax.set_ylabel("Treg density (cells/mm²)", fontsize=6)
 ax.text(.03, .98, "\n".join(lines), transform=ax.transAxes, va="top", fontsize=4.6, linespacing=1.3)
 lg = ax.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(.5, -.42), ncol=2, markerscale=3, handletextpad=.2)
 for h_ in lg.legend_handles: h_.set_alpha(1)
@@ -181,14 +181,14 @@ for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax = fig.add_subplot(gs[2, 0:3]); crop("image2.png", (20, 698, 312, 982), ax, white=(0, 0, 38, 30)); L(fig, ax, "f", dx=-.04, dy=-.005)
 ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes (H)", DEN); L(fig, ax, "g", dx=-.075)
 ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T (G)", DENs)
-ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (G)", DENs); L(fig, ax, "h", dx=-.075)
+ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (G)", DENs); L(fig, ax, "h", dx=-.045, dy=.022)
 ax = fig.add_subplot(gs[3, 0:3]); crop("image2.png", (12, 1008, 425, 1295), ax, white=(0, 0, 48, 46)); L(fig, ax, "i", dx=-.04, dy=-.005)
 for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocyte", "Monocyte"), ("Macrophage", "Macrophage"))):
     ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "j", dx=-.075)
 ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (47, 1328, 312, 1622), ax); L(fig, ax, "k", dx=-.02, dy=-.005)
 ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32)); L(fig, ax, "l", dx=-.03, dy=-.005)
-ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.075)
+ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.062)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
 fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf"); plt.close(fig)
