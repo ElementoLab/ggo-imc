@@ -249,7 +249,19 @@ for xi, (k, vals) in enumerate(_d.items()):
         ax.bar(xi, v / 100, bottom=b0, width=.7, color=c, lw=0); ax.text(xi, b0 + v / 200, f"{v:.1f}%", ha="center", va="center", fontsize=4.6, color="white", fontweight="bold"); b0 += v / 100
 ax.set_xticks(range(4)); ax.set_xticklabels(list(_d)); ax.set_ylim(0, 1); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_ylabel("Fraction of epithelial cells", fontsize=5)
 ax.tick_params(labelsize=5, length=2); [ax.spines[x].set_visible(False) for x in ("top", "right")]; LI(ax, "d", dx=-.3, dy=.02)
-ax = A(0.35, -0.02, 3.3, 1.2); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
+ax = A(0.35, -0.02, 3.3, 1.2); ax.axis("off")   # 3e: native-resolution rasters from the Illustrator master (Fig3.pdf) / Drive originals; R<->B swapped so RAGE=blue, PanCK=red (as 3f)
+SCR = "/private/tmp/claude-501/s/822184085638/scratchpad/"
+for nm_, x0_, x1_ in (("N", 41.4, 136.8), ("AIS", 136.9, 232.3), ("IAC", 231.7, 327.1)):
+    im_ = Image.open(SCR + f"m3e_{nm_}.png").convert("RGB"); r_, g_, b_ = im_.split()
+    ax.imshow(im_, extent=(x0_, x1_, 514.2, 418.8), zorder=0, interpolation="lanczos"); ax.images[-1].set_gid(f"original_bitmap_{nm_}")
+    ax.imshow(Image.merge("RGB", (b_, g_, r_)), extent=(x0_, x1_, 514.2, 418.8), zorder=1, interpolation="lanczos"); ax.images[-1].set_gid(f"recolored_bitmap_{nm_}")
+ax.set_xlim(41.4, 327.1); ax.set_ylim(514.2, 392)
+for x_, t_ in ((89, "Adjacent Normal"), (184.7, "Initiation"), (279, "Progression")): ax.text(x_, 411, t_, ha="center", va="center", fontsize=7.2, zorder=4)
+from matplotlib.patches import Rectangle as _R
+ax.add_patch(_R((42.5, 419.8), 62, 8.4, fc="#808080", ec="none", zorder=3))
+for x_, t_, c_ in ((44, "RAGE", "#3333FF"), (61, "SFTPC", "#00CC00"), (81, "PanCK", "#FF2020")): ax.text(x_, 424, t_, fontsize=4.2, color=c_, va="center", ha="left", zorder=4)
+ax.plot([298.5, 321.5], [504.5, 504.5], color="white", lw=1.2, zorder=4); ax.text(310, 500.8, "200 μm", color="white", fontsize=3.8, ha="center", va="bottom", zorder=4)
+LI(ax, "e", dx=0, dy=.02)
 ax = A(4.1, 2.62, 3.2, 5.0); vec(ax, "Figure3", (338, 42, 592, 413)); LI(ax, "f", dx=0, dy=-.17)
 ax = A(4.0, 1.0, 3.35, 1.3); vec(ax, "Figure3", (329, 426, 592, 525)); LI(ax, "g", dx=0, dy=.02)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
