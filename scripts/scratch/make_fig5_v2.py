@@ -51,11 +51,22 @@ l1=axH.legend(handles=[Patch(color=c,label=k) for k,c in HC.items()]+[Patch(colo
 l2=axH.legend(handles=[Patch(color=c,label=g+" mut.") for g,c in MUT_COLORS.items()]+[Patch(color=MUT_WT,label="Wild-type"),Patch(facecolor="white",edgecolor="k",lw=.6,label="N/A (white)")],loc="upper left",bbox_to_anchor=(0.27,Y),ncol=3,title="Mutation tracks",**kw); axH.add_artist(l2)
 l3=axH.legend(handles=[Patch(color=c,label=k.replace(" smokes","")) for k,c in SMOKING_COLORS.items()]+[Patch(color=SEX_COLORS["F"],label="Female"),Patch(color=SEX_COLORS["M"],label="Male")],loc="upper left",bbox_to_anchor=(0.72,Y),ncol=3,title="Smoking / sex",**kw)
 # ---------------- b: microscopy crop from original figure
-img=Image.open(R+"manuscript/nc-v2/_media/02_ggo_figures_main/media/image5.png").convert("RGB").crop((70,1196,2205,1735))
-axB=fig.add_subplot(gs[1]); axB.imshow(img); axB.axis("off")
-for x0,k in zip([6,545,1073,1601],G):   # cover burned-in low-contrast labels, redraw with group swatch + white text
-    axB.add_patch(plt.Rectangle((x0,12),135,62,color="black",zorder=3)); axB.add_patch(plt.Rectangle((x0+8,24),30,38,color=GC[k],ec="white",lw=1,zorder=4))
-    axB.text(x0+46,43,f"G{k[-1]}",color="white",fontsize=11,fontweight="bold",va="center",zorder=5)
+import os; DRV5=os.path.expanduser("~/Library/CloudStorage/GoogleDrive-jkim0810@gmail.com/My Drive/01. WCM/GGO/Manuscipt-figures/subfigures/Figure 5/Images/")
+B5={"Group1":("G1_GGO385T_1_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"]),
+    "Group2":("G2_GGO177T_2_YellowaSMA_RedPanCytokeratin_MagentaCD20_CyanCD3.tiff",["PanCK","\u03b1SMA","CD20","CD3"]),
+    "Group3":("G3_GGO133T_1_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"]),
+    "Group4":("G4_GGO319T_2_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"])}
+KC={"PanCK":"#FF2020","\u03b1SMA":"#FFFF00","CD20":"#FF00FF","CD8a":"#00FFFF","CD3":"#00FFFF","CD15":"#FFFFFF"}
+axB=fig.add_subplot(gs[1]); axB.axis("off"); SLOT=1360; HB=1360     # native pixels (1 px = 1 um), identical scale for all four images -> one true 200 um bar
+axB.set_xlim(0,4*SLOT); axB.set_ylim(HB,0)
+for i,k in enumerate(G):
+    fn,chs=B5[k]; im_=Image.open(DRV5+fn).convert("RGB"); x0=i*SLOT; axB.add_patch(plt.Rectangle((x0+4,0),SLOT-8,HB,color="black",zorder=0))
+    ox=x0+(SLOT-im_.size[0])/2; axB.imshow(im_,extent=(ox,ox+im_.size[0],im_.size[1],0),zorder=1,interpolation="lanczos"); axB.images[-1].set_gid(f"image_{k}")
+    axB.add_patch(plt.Rectangle((x0+24,24),70,84,color=GC[k],ec="white",lw=1,zorder=4)); axB.text(x0+112,66,f"G{k[-1]}",color="white",fontsize=11,fontweight="bold",va="center",zorder=5)
+    yy=150
+    for c_ in chs: axB.text(x0+24,yy,c_,color=KC[c_],fontsize=6.3,va="top",zorder=5,bbox=dict(fc="black",ec="none",alpha=.55,pad=.8)); yy+=64
+    xr=x0+SLOT-70; axB.plot([xr-200,xr],[HB-70,HB-70],color="white",lw=1.6,zorder=5,solid_capstyle="butt"); axB.text(xr-100,HB-85,"200 \u00b5m",color="white",fontsize=6.3,ha="center",va="bottom",zorder=5)
+axB.set_xlim(0,4*SLOT); axB.set_ylim(HB,0)
 # ---------------- c: process scores
 ad_=ad.AnnData(Z.values.copy(),obs=obs[["Group"]].copy(),var=pd.DataFrame(index=Z.columns)); 
 procs={"Epithelial":["Epi.","Epi. Prol.","Epi.-like"],"Mesenchymal":["Mesen.-like"],"Fibrosis":["Fib."],"Angiogenesis":["Endo."],"B&T":["B","CD4 T","CD8 T"],"Pan-immune":["CD4 T","CD8 T","Mac.","NK","T reg","Mast","Mono.","Neut.","PMN-MDSC"]}
