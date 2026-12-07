@@ -21,7 +21,8 @@ R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG = R + "manuscript
 OUT = R + "results/robustness/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}
-sys.path.insert(0, R + "scripts"); from plot_params import STAGE_COLORS, TCELL_COLORS, EPI_PHENOTYPE_COLORS   # shared palette (scripts/plot_params.py)
+sys.path.insert(0, R + "scripts"); sys.path.insert(0, R + "scripts/scratch"); from plot_params import STAGE_COLORS, TCELL_COLORS, EPI_PHENOTYPE_COLORS
+from pdf_overlay import overlay   # shared palette (scripts/plot_params.py)
 COL = STAGE_COLORS
 PAIRS = [("N", "AIS"), ("AIS", "MIA"), ("MIA", "IAC"), ("AIS", "IAC")]
 CYTOKINE = ['IFNg', 'IL1alpha', 'IL1beta', 'IL1R1', 'IL12p40', 'IL17A', 'IL23p19', 'IL23R']
@@ -169,6 +170,9 @@ def crop(name, box_, ax, white=None, swap_rb=False, pad_top=0, text=None, fn=Non
     if white:
         x0, y0, x1, y1 = white; r = Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec="none", zorder=3); r.set_gid("whiteout_box"); ax.add_patch(r)
     for (x_, y_, t_, kw) in (text or []): ax.text(x_, y_, t_, zorder=4, **kw)
+REC = []
+def vec(ax, src, clip, **kw):
+    ax.axis("off"); REC.append(dict(ax=ax, src=src, clip=clip, **kw))
 def L(fig, ax, s, dx=-.045, dy=.012):
     b = ax.get_position(); fig.text(b.x0 + dx, b.y1 + dy, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
 DEN = "Cell density (cells/mm²)"; DENs = "cells/mm²"
@@ -182,8 +186,8 @@ CT = counts_table(); print("ROIs/patients per stage (panel G, panel H):", CT)
 # ================================================================== FIG 2
 fig = plt.figure(figsize=(7.4, 10.6)); fig.suppressComposite = True; gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.98, bottom=.085, hspace=1.45, wspace=2.2,
                                                                height_ratios=[1.0, 1.25, 1.3, 1.25, 1.5, 1.25])
-ax = fig.add_subplot(gs[0, 0:4]); crop("image2.png", (15, 55, 365, 350), ax, white=(0, 0, 38, 42)); L(fig, ax, "a", dx=-.04, dy=-.005)
-ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 362), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
+ax = fig.add_subplot(gs[0, 0:4]); vec(ax, "Figure2", (32, 50, 164, 158), left=True); L(fig, ax, "a", dx=-.04, dy=-.005)
+ax = fig.add_subplot(gs[0, 4:12]); vec(ax, "Figure2", (171, 50, 592, 156), left=True); L(fig, ax, "b", dx=-.01, dy=-.005)
 for j, (k, t) in enumerate((("B", "B"), ("CD8 T", "CD8 T"), ("CD4 T", "CD4 T"))):
     ax = fig.add_subplot(gs[1, 2 * j:2 * j + 2]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "c", dx=-.06)
@@ -205,20 +209,20 @@ lg = ax.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(
 for h_ in lg.legend_handles: h_.set_alpha(1)
 ax.set_title(f"Treg vs CD4/CD8 T (ROIs, n={len(gb)})", fontsize=6.5, pad=8); ax.tick_params(labelsize=6, length=2)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-ax = fig.add_subplot(gs[2, 0:3]); crop("image2.png", (20, 698, 312, 982), ax, white=(0, 0, 38, 30)); L(fig, ax, "f", dx=-.04, dy=-.005)
+ax = fig.add_subplot(gs[2, 0:3]); vec(ax, "Figure2", (37, 283, 143, 398), left=True); L(fig, ax, "f", dx=-.04, dy=-.005)
 ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes (H)", DEN); L(fig, ax, "g", dx=-.075)
 ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T (G)", DENs)
 ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (G)", DENs); L(fig, ax, "h", dx=-.045, dy=.022)
-ax = fig.add_subplot(gs[3, 0:3]); crop("image2.png", (12, 1008, 425, 1295), ax, white=(0, 0, 48, 46)); L(fig, ax, "i", dx=-.04, dy=-.005)
+ax = fig.add_subplot(gs[3, 0:3]); vec(ax, "Figure2", (35, 408, 187, 514), left=True); L(fig, ax, "i", dx=-.04, dy=-.005)
 for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocyte", "Monocyte"), ("Macrophage", "Macrophage"))):
     ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "j", dx=-.075)
-ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (47, 1328, 312, 1622), ax); L(fig, ax, "k", dx=-.02, dy=-.005)
-ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32), fn=green_to_blue); L(fig, ax, "l", dx=-.03, dy=-.005)
+ax = fig.add_subplot(gs[4, 0:3]); vec(ax, "Figure2", (40, 527, 146, 647), left=True); L(fig, ax, "k", dx=-.02, dy=-.005)
+ax = fig.add_subplot(gs[4, 3:12]); vec(ax, "Figure2", (143, 521, 592, 645), left=True, mask=[(146, 522, 155, 541)]); L(fig, ax, "l", dx=-.012, dy=.012)
 ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.062)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
-fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf", dpi=400); plt.close(fig)
+fig.savefig(FIG + "fig2_v2.pdf", dpi=400); overlay(FIG + "fig2_v2.pdf", fig, REC, epi=EPI_PHENOTYPE_COLORS, out_png=FIG + "fig2_v2.png", dpi=250); plt.close(fig); REC.clear()
 
 # ================================================================== FIG 3 (explicit inch layout)
 W3, H3, OFF = 7.4, 8.05, 0.35
@@ -235,8 +239,8 @@ for j, (k, t) in enumerate(row_a):
 for j, (k, t) in enumerate(row_b):
     ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
     if j == 0: LI(ax, "b", dx=-.6, dy=.12)
-ax = A(0.35, 1.28, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, fn=lambda im: recolor_phenotypes(im, skip=[(440, 175, 626, 265), (0, 33, 626, 205)]), text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
-ax = A(2.55, 1.46, 1.45, 0.78)
+ax = A(0.35, 1.28, 1.8, 0.95); vec(ax, "Figure3", (17, 318, 176, 397)); LI(ax, "c", dx=0, dy=.02); ax.text(.99, .005, "z-scored expression", transform=ax.transAxes, ha="right", va="top", fontsize=4.2)
+ax = A(2.75, 1.46, 1.3, 0.78)
 _d = {"N": (40.9, 30.1, 29.0), "AIS": (55.1, 16.4, 28.5), "MIA": (58.1, 14.2, 27.7), "IAC": (64.1, 8.2, 27.7)}   # % PanCK+, RAGE+, PanCK+SFTPC+ (values printed on the original Fig. 3d)
 _cols = [EPI_PHENOTYPE_COLORS["PanCK+"], EPI_PHENOTYPE_COLORS["RAGE+"], EPI_PHENOTYPE_COLORS["PanCK+SFTPC+"]]
 for xi, (k, vals) in enumerate(_d.items()):
@@ -246,10 +250,10 @@ for xi, (k, vals) in enumerate(_d.items()):
 ax.set_xticks(range(4)); ax.set_xticklabels(list(_d)); ax.set_ylim(0, 1); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_ylabel("Fraction of epithelial cells", fontsize=5)
 ax.tick_params(labelsize=5, length=2); [ax.spines[x].set_visible(False) for x in ("top", "right")]; LI(ax, "d", dx=-.3, dy=.02)
 ax = A(0.35, -0.02, 3.3, 1.2); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
-ax = A(4.1, 2.62, 3.2, 5.0); crop("image3.png", (1330, 100, 2357, 1633), ax, pad_top=70); LI(ax, "f", dx=0, dy=-.17)
-ax = A(4.0, 1.0, 3.35, 1.3); crop("image3.png", (1304, 1700, 2365, 2060), ax); LI(ax, "g", dx=0, dy=.02)
+ax = A(4.1, 2.62, 3.2, 5.0); vec(ax, "Figure3", (338, 42, 592, 413)); LI(ax, "f", dx=0, dy=-.17)
+ax = A(4.0, 1.0, 3.35, 1.3); vec(ax, "Figure3", (329, 426, 592, 525)); LI(ax, "g", dx=0, dy=.02)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
-fig.savefig(FIG + "fig3_v2.png", dpi=250); fig.savefig(FIG + "fig3_v2.pdf", dpi=400); plt.close(fig)
+fig.savefig(FIG + "fig3_v2.pdf", dpi=400); overlay(FIG + "fig3_v2.pdf", fig, REC, epi=EPI_PHENOTYPE_COLORS, out_png=FIG + "fig3_v2.png", dpi=250); plt.close(fig); REC.clear()
 
 # ================================================================== FIG 4c
 fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.7)); fig.subplots_adjust(wspace=.6, bottom=.36, top=.66, left=.1, right=.99)
