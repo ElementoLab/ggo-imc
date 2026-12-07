@@ -8,6 +8,29 @@ PATCH = {   # exact fill colours in the master streams -> shared-palette colours
     "Figure3": {rb"0\.122 0\.467 0\.706 rg": None, rb"0\.329 0\.651 0\.455 rg": None, rb"1 0\.498 0\.055 rg": None},   # filled in below from plot_params
 }
 def _rgb(h): h = h.lstrip("#"); return " ".join(f"{int(h[i:i+2], 16) / 255:.3f}" for i in (0, 2, 4)).encode() + b" rg"
+
+import os, numpy as np
+from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
+_B = os.path.expanduser("~/Library/CloudStorage/GoogleDrive-jkim0810@gmail.com/My Drive/01. WCM/GGO/Manuscipt-figures/subfigures/")
+# Fig 3f zoom insets 2-4 in the Illustrator master are screenshots, vertically stretched ~5% (template-matched into the source TIFFs at r>=0.995: x scale 1.00 um/px,
+# y scale 0.95). Replace each by the exact native crop (1 px = 1 um); canvas keeps the placed box aspect, remainder padded white. key = master image (w, h).
+NATIVE_INSETS = {"Figure3": {
+    (315, 153): (_B + "EMT FIGURES/EMT_GGO332T_1_LimeVimentin_MagentaCD163_YellowaSMA_RedPan_Cytokeratin.tiff", (813, 339, 312, 145)),
+    (632, 632): (_B + "EMT FIGURES/EMT_GGO332T_1_LimeVimentin_MagentaCD163_YellowaSMA_RedPan_Cytokeratin.tiff", (164, 599, 632, 600)),
+    (448, 448): (_B + "EMT FIGURES/EMT_Ki67_GGO385T_1_LimeVimentin_WhiteKi_67_RedPan_Cytokeratin.tiff", (76, 74, 448, 426))}}
+def _native_insets(doc, name):
+    spec = NATIVE_INSETS.get(name)
+    if not spec: return
+    sp = doc[0]; cache = {}
+    for im in sp.get_image_info(xrefs=True):
+        k = (im["width"], im["height"]); r = fitz.Rect(im["bbox"])
+        if k not in spec or not im["xref"] or r.x0 < 460: continue
+        tf, (x, y, w, h) = spec[k]
+        if tf not in cache: cache[tf] = Image.open(tf).convert("RGB")
+        crop = cache[tf].crop((x, y, x + w, y + h)); H = max(h, int(round(w * r.height / r.width)))
+        cv = Image.new("RGB", (w, H), (255, 255, 255)); cv.paste(crop, (0, 0)); out = f"/tmp/_inset_{name}_{k[0]}x{k[1]}.png"
+        cv.save(out); sp.replace_image(im["xref"], filename=out); print("native inset", k, "->", (w, h), "canvas", (w, H))
 def patched(name, epi=None):
     doc = fitz.open(R + f"figures/Figures/{name}.pdf"); rules = dict(PATCH.get(name, {}))
     if name == "Figure3" and epi:
@@ -20,6 +43,7 @@ def patched(name, epi=None):
         new = st
         for pat, rep in rules.items(): new, k = re.subn(pat, rep, new); n += k
         if new != st: doc.update_stream(x, new)
+    _native_insets(doc, name)
     return doc, n
 def _prep_scalebars(doc):
     """Find every IMC scale bar (cores + insets: native 1 px = 1 um) in a source page, REMOVE the old bar and label from the source copy (redaction), and
