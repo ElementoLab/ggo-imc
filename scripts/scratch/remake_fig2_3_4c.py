@@ -156,13 +156,19 @@ def green_to_blue(im, hue=210 / 360):
             if sat > .18 and .30 < h < .52: out[yy, xx] = colorsys.hsv_to_rgb(hue, sat, v)
     return Image.fromarray((out * 255).astype("uint8"))
 def crop(name, box_, ax, white=None, swap_rb=False, pad_top=0, text=None, fn=None):
-    im = Image.open(MEDIA + name).convert("RGB").crop(box_)
-    if fn: im = fn(im)
-    if white: ImageDraw.Draw(im).rectangle(white, fill=(255, 255, 255))
+    """Bitmap panel as LAYERS (editable in Illustrator/Inkscape): [1] untouched original image, [2] recolored/channel-swapped image on top (only when
+    needed), [3] white-out rectangles and annotation text as vector objects. Delete a layer to see what is underneath."""
+    from matplotlib.patches import Rectangle
+    im0 = Image.open(MEDIA + name).convert("RGB").crop(box_); im = im0
     if swap_rb: r_, g_, b_ = im.split(); im = Image.merge("RGB", (b_, g_, r_))
-    ax.imshow(im); ax.axis("off")
+    if fn: im = fn(im)
+    if im is not im0: ax.imshow(im0, zorder=0); ax.images[-1].set_gid("original_bitmap")
+    ax.imshow(im, zorder=1); ax.images[-1].set_gid("recolored_bitmap" if im is not im0 else "original_bitmap")
+    ax.axis("off")
     if pad_top: ax.set_ylim(im.height, -pad_top)
-    for (x_, y_, t_, kw) in (text or []): ax.text(x_, y_, t_, **kw)
+    if white:
+        x0, y0, x1, y1 = white; r = Rectangle((x0, y0), x1 - x0, y1 - y0, fc="white", ec="none", zorder=3); r.set_gid("whiteout_box"); ax.add_patch(r)
+    for (x_, y_, t_, kw) in (text or []): ax.text(x_, y_, t_, zorder=4, **kw)
 def L(fig, ax, s, dx=-.045, dy=.012):
     b = ax.get_position(); fig.text(b.x0 + dx, b.y1 + dy, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
 DEN = "Cell density (cells/mm²)"; DENs = "cells/mm²"
@@ -174,7 +180,7 @@ def counts_table():
 CT = counts_table(); print("ROIs/patients per stage (panel G, panel H):", CT)
 
 # ================================================================== FIG 2
-fig = plt.figure(figsize=(7.4, 10.6)); gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.98, bottom=.085, hspace=1.45, wspace=2.2,
+fig = plt.figure(figsize=(7.4, 10.6)); fig.suppressComposite = True; gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.98, bottom=.085, hspace=1.45, wspace=2.2,
                                                                height_ratios=[1.0, 1.25, 1.3, 1.25, 1.5, 1.25])
 ax = fig.add_subplot(gs[0, 0:4]); crop("image2.png", (15, 55, 365, 350), ax, white=(0, 0, 38, 42)); L(fig, ax, "a", dx=-.04, dy=-.005)
 ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 362), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
@@ -212,11 +218,11 @@ ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), a
 ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.062)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
-fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf"); plt.close(fig)
+fig.savefig(FIG + "fig2_v2.png", dpi=250); fig.savefig(FIG + "fig2_v2.pdf", dpi=400); plt.close(fig)
 
 # ================================================================== FIG 3 (explicit inch layout)
 W3, H3, OFF = 7.4, 8.05, 0.35
-fig = plt.figure(figsize=(W3, H3))
+fig = plt.figure(figsize=(W3, H3)); fig.suppressComposite = True
 def A(x, y, w, h): return fig.add_axes([x / W3, (y + OFF) / H3, w / W3, h / H3])
 def LI(ax, s, dx=-.5, dy=.02):
     b = ax.get_position(); fig.text(b.x0 + dx / W3, b.y1 + dy / H3, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
@@ -230,12 +236,20 @@ for j, (k, t) in enumerate(row_b):
     ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
     if j == 0: LI(ax, "b", dx=-.6, dy=.12)
 ax = A(0.35, 1.28, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, fn=lambda im: recolor_phenotypes(im, skip=[(440, 175, 626, 265), (0, 33, 626, 205)]), text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
-ax = A(2.4, 1.16, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, fn=recolor_phenotypes, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
+ax = A(2.55, 1.46, 1.45, 0.78)
+_d = {"N": (40.9, 30.1, 29.0), "AIS": (55.1, 16.4, 28.5), "MIA": (58.1, 14.2, 27.7), "IAC": (64.1, 8.2, 27.7)}   # % PanCK+, RAGE+, PanCK+SFTPC+ (values printed on the original Fig. 3d)
+_cols = [EPI_PHENOTYPE_COLORS["PanCK+"], EPI_PHENOTYPE_COLORS["RAGE+"], EPI_PHENOTYPE_COLORS["PanCK+SFTPC+"]]
+for xi, (k, vals) in enumerate(_d.items()):
+    b0 = 0
+    for v, c in zip(vals, _cols):
+        ax.bar(xi, v / 100, bottom=b0, width=.7, color=c, lw=0); ax.text(xi, b0 + v / 200, f"{v:.1f}%", ha="center", va="center", fontsize=4.6, color="white", fontweight="bold"); b0 += v / 100
+ax.set_xticks(range(4)); ax.set_xticklabels(list(_d)); ax.set_ylim(0, 1); ax.set_yticks([0, .25, .5, .75, 1]); ax.set_ylabel("Fraction of epithelial cells", fontsize=5)
+ax.tick_params(labelsize=5, length=2); [ax.spines[x].set_visible(False) for x in ("top", "right")]; LI(ax, "d", dx=-.3, dy=.02)
 ax = A(0.35, -0.02, 3.3, 1.2); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
 ax = A(4.1, 2.62, 3.2, 5.0); crop("image3.png", (1330, 100, 2357, 1633), ax, pad_top=70); LI(ax, "f", dx=0, dy=-.17)
 ax = A(4.0, 1.0, 3.35, 1.3); crop("image3.png", (1304, 1700, 2365, 2060), ax); LI(ax, "g", dx=0, dy=.02)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
-fig.savefig(FIG + "fig3_v2.png", dpi=250); fig.savefig(FIG + "fig3_v2.pdf"); plt.close(fig)
+fig.savefig(FIG + "fig3_v2.png", dpi=250); fig.savefig(FIG + "fig3_v2.pdf", dpi=400); plt.close(fig)
 
 # ================================================================== FIG 4c
 fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.7)); fig.subplots_adjust(wspace=.6, bottom=.36, top=.66, left=.1, right=.99)

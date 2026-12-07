@@ -18,7 +18,7 @@ Z=pd.DataFrame(stats.zscore(X.values,axis=0),index=X.index,columns=X.columns)
 G=["Group1","Group2","Group3","Group4"]; N=obs.Group.value_counts().to_dict(); tot=len(obs)
 GC=GROUP_COLORS; GT=GROUP_TEXT_COLORS; lab=lambda k,pct=True: f"G{k[-1]} (n={N[k]})"
 HC=HISTOLOGY_COLORS
-fig=plt.figure(figsize=(11,16.4)); gs=gridspec.GridSpec(4,1,height_ratios=[5.3,2.55,1.9,3.3],hspace=0.34,figure=fig)
+fig=plt.figure(figsize=(11,16.4)); fig.suppressComposite=True; gs=gridspec.GridSpec(4,1,height_ratios=[5.3,2.55,1.9,3.3],hspace=0.34,figure=fig)
 # ---------------- a: heatmap
 order=[]
 for k in G:
@@ -115,4 +115,4 @@ fig.canvas.draw()
 def letter(ax,t,dx=-0.075,dy=0.012):
     b=ax.get_position(); fig.text(b.x0+dx,b.y1+dy,t,fontsize=17,fontweight="bold")
 letter(axT,"a",-0.085,0.032); letter(axB,"b",-0.03,0.004); letter(fig.axes[[i for i,x in enumerate(fig.axes) if x.get_ylabel().startswith("EMP")][0]],"c",-0.06,0.015); letter(axD,"d",-0.075,0.015); letter(axs[0],"e",-0.07,0.0)
-fig.savefig(FIG+"fig5_v2.png",dpi=220,bbox_inches="tight"); fig.savefig(FIG+"fig5_v2.pdf",bbox_inches="tight"); S.assign(Group=obs.Group).to_csv(R+"results/robustness/fig5_process_scores_det.csv"); print("done",N)
+fig.savefig(FIG+"fig5_v2.png",dpi=220,bbox_inches="tight"); fig.savefig(FIG+"fig5_v2.pdf",bbox_inches="tight",dpi=400); S.assign(Group=obs.Group).to_csv(R+"results/robustness/fig5_process_scores_det.csv"); print("done",N)
