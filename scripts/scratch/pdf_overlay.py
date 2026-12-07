@@ -28,9 +28,26 @@ def _native_insets(doc, name):
         if k not in spec or not im["xref"] or r.x0 < 460: continue
         tf, (x, y, w, h) = spec[k]
         if tf not in cache: cache[tf] = Image.open(tf).convert("RGB")
-        crop = cache[tf].crop((x, y, x + w, y + h)); H = max(h, int(round(w * r.height / r.width)))
-        cv = Image.new("RGB", (w, H), (255, 255, 255)); cv.paste(crop, (0, 0)); out = f"/tmp/_inset_{name}_{k[0]}x{k[1]}.png"
+        H = max(h, int(round(w * r.height / r.width))); T_ = cache[tf]; y0 = min(y, T_.size[1] - H)   # extend the field of view with real neighbouring tissue instead of padding
+        cv = T_.crop((x, y0, x + w, y0 + H)); out = f"/tmp/_inset_{name}_{k[0]}x{k[1]}.png"
         cv.save(out); sp.replace_image(im["xref"], filename=out); print("native inset", k, "->", (w, h), "canvas", (w, H))
+
+# Fig 3f channel keys: the master prints one shared key (PanCK Vim aSMA CD3 CD20 CD163) on all three cores, but the source TIFFs show cores 2-3 lack the CD3/CD20 (and core 3 the
+# CD163/aSMA) channels (no cyan; ~no magenta). Rewrite those keys from the source-file channel names. (master spans: line1 y~177.9/397.1, line2 y~184.7/404.0, x~341)
+KEYFIX = {"Figure3": {
+    "redact": [(341.0, 189.0, 395.0, 192.5), (340.5, 408.5, 395.0, 411.5), (380.0, 399.0, 392.0, 403.0)],     # core2 line2 (CD3 CD20 CD163); core3 line2; core3 aSMA
+    "add": [("CD163", 341.6, 184.7, 0xFF00FF), ("Ki-67", 341.3, 404.0, 0xFFFFFF)]}}     # (text, x0, y0 of the master span box, colour)
+def _keyfix_prep(doc, name):
+    kf = KEYFIX.get(name)
+    if not kf: return
+    sp = doc[0]
+    for q in kf["redact"]: sp.add_redact_annot(fitz.Rect(*q))
+    sp.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE)
+def _keyfix_draw(pg, rec, ox, oy, s):
+    kf = KEYFIX.get(rec["src"]); cx0, cy0, cx1, cy1 = rec["clip"]
+    for t, x, y, c in (kf or {}).get("add", []):
+        if cx0 <= x <= cx1 and cy0 <= y <= cy1:
+            pg.insert_text((ox + (x - cx0) * s, oy + (y + 6.6 - cy0) * s), t, fontsize=7.4 * s, color=tuple(((c >> k) & 255) / 255 for k in (16, 8, 0)), fontname="helv", overlay=True)
 def patched(name, epi=None):
     doc = fitz.open(R + f"figures/Figures/{name}.pdf"); rules = dict(PATCH.get(name, {}))
     if name == "Figure3" and epi:
@@ -43,7 +60,7 @@ def patched(name, epi=None):
         new = st
         for pat, rep in rules.items(): new, k = re.subn(pat, rep, new); n += k
         if new != st: doc.update_stream(x, new)
-    _native_insets(doc, name)
+    _native_insets(doc, name); _keyfix_prep(doc, name)
     return doc, n
 def _prep_scalebars(doc):
     """Find every IMC scale bar (cores + insets: native 1 px = 1 um) in a source page, REMOVE the old bar and label from the source copy (redaction), and
@@ -78,6 +95,6 @@ def overlay(pdf_path, fig, records, epi=None, out_png=None, dpi=250):
         pg.show_pdf_page(fitz.Rect(ox, oy, ox + w, oy + h), docs[rec["src"]], 0, clip=fitz.Rect(*rec["clip"]), keep_proportion=True, overlay=True)
         for (mx0, my0, mx1, my1) in rec.get("mask", []):      # white cover over source-page marks (e.g. the master's own panel letter) inside the placed panel
             pg.draw_rect(fitz.Rect(ox + (mx0 - cx0) * s, oy + (my0 - cy0) * s, ox + (mx1 - cx0) * s, oy + (my1 - cy0) * s), color=None, fill=(1, 1, 1), overlay=True)
-        _fix_scalebars(pg, SB[rec["src"]], rec, ox, oy, s)
+        _fix_scalebars(pg, SB[rec["src"]], rec, ox, oy, s); _keyfix_draw(pg, rec, ox, oy, s)
     tmp = pdf_path + ".tmp"; tgt.save(tmp, garbage=4, deflate=True); tgt.close(); import os; os.replace(tmp, pdf_path)
     if out_png: fitz.open(pdf_path)[0].get_pixmap(dpi=dpi).save(out_png)
