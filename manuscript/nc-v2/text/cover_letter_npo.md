@@ -31,3 +31,5 @@ Director, Englander Institute for Precision Medicine
 Associate Director, Institute for Computational Biomedicine
 
 Corresponding author: Olivier Elemento, Ph.D. Englander Institute for Precision Medicine, Weill Cornell Medicine, 1300 York Avenue, New York, NY 10065, USA. Email: ole2001@med.cornell.edu.
+
+**Prior posting.** The cohort and the inflammatory/fibrotic programs were described in a bioRxiv preprint from our group (Kim et al., 2025, doi:10.1101/2025.02.19.637138). The present manuscript adds a patient-level analysis with family-wise error control, cross-panel replication, adjustment for size, radiology and genotype, and incremental value over CT; it withdraws the earlier immune-poor description of the fibrotic group.
