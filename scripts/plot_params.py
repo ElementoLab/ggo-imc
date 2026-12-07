@@ -26,7 +26,7 @@ SEX_COLORS = {"F": "#D6A6C0", "M": "#78A6D0", "Male": "#78A6D0"}
 PANEL_COLORS = {"G": "#6A5ACD", "H": "#20B2AA"}
 
 # Epithelial phenotypes (Fig. 3c-d)
-EPI_PHENOTYPE_COLORS = {"PanCK+": "#1F77B4", "RAGE+": "#3CB371", "PanCK+SFTPC+": "#FF7F0E"}
+EPI_PHENOTYPE_COLORS = {"PanCK+": "#5E4FA2", "RAGE+": "#8C6D31", "PanCK+SFTPC+": "#E7298A"}  # deliberately not stage colors
 
 # Imaging markers shown in composites (use the same marker->color in every IMC image panel and say so in the legend)
 MARKER_COLORS = {"PanCK": "#FF0000", "Vimentin": "#00CC00", "aSMA": "#FFFF00", "CD3": "#00CCCC", "CD20": "#FFFFFF", "CD163": "#FF00FF",

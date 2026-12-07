@@ -21,7 +21,7 @@ R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG = R + "manuscript
 OUT = R + "results/robustness/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}
-sys.path.insert(0, R + "scripts"); from plot_params import STAGE_COLORS, TCELL_COLORS   # shared palette (scripts/plot_params.py)
+sys.path.insert(0, R + "scripts"); from plot_params import STAGE_COLORS, TCELL_COLORS, EPI_PHENOTYPE_COLORS   # shared palette (scripts/plot_params.py)
 COL = STAGE_COLORS
 PAIRS = [("N", "AIS"), ("AIS", "MIA"), ("MIA", "IAC"), ("AIS", "IAC")]
 CYTOKINE = ['IFNg', 'IL1alpha', 'IL1beta', 'IL1R1', 'IL12p40', 'IL17A', 'IL23p19', 'IL23R']
@@ -135,8 +135,29 @@ def box(ax, key, title, ylabel=None, nbr=None, top_pct=99.5, headroom=1.0):
     if ylabel: ax.set_ylabel(fx(ylabel), fontsize=6)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
     ax.tick_params(length=2, width=.5, labelsize=6)
-def crop(name, box_, ax, white=None, swap_rb=False, pad_top=0, text=None):
+import colorsys
+def recolor_phenotypes(im, skip=None):
+    """Fig 3c-d: swap the blue/green/orange epithelial-phenotype colors (which read as N / MIA stage colors) for the non-stage palette in plot_params."""
+    src = {"PanCK+": (31, 119, 180), "RAGE+": (44, 160, 101), "PanCK+SFTPC+": (255, 127, 14)}
+    dst = {k: tuple(int(EPI_PHENOTYPE_COLORS[k].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for k in src}
+    a = np.asarray(im).astype(float); out = a.copy(); W = np.array([255., 255., 255.])
+    for k, c in src.items():
+        c = np.array(c, float); d = c - W; t = ((a - W) @ d) / (d @ d)                   # position along white -> colour line
+        resid = np.linalg.norm(a - (W + t[..., None] * d), axis=-1); m = (t > .35) & (t < 1.15) & (resid < 22)
+        for (x0, y0, x1, y1) in (skip or []): m[y0:y1, x0:x1] = False                              # leave the viridis heatmap and colour bar untouched
+        new = W + np.clip(t, 0, 1)[..., None] * (np.array(dst[k], float) - W); out[m] = new[m]
+    return Image.fromarray(out.clip(0, 255).astype("uint8"))
+def green_to_blue(im, hue=210 / 360):
+    """Fig 2l: normal-tissue boxes were green; rotate green hues to the normal-tissue blue, keeping saturation/value."""
+    a = np.asarray(im).astype(float) / 255; out = a.copy()
+    for yy in range(a.shape[0]):
+        for xx in range(a.shape[1]):
+            h, sat, v = colorsys.rgb_to_hsv(*a[yy, xx])
+            if sat > .18 and .30 < h < .52: out[yy, xx] = colorsys.hsv_to_rgb(hue, sat, v)
+    return Image.fromarray((out * 255).astype("uint8"))
+def crop(name, box_, ax, white=None, swap_rb=False, pad_top=0, text=None, fn=None):
     im = Image.open(MEDIA + name).convert("RGB").crop(box_)
+    if fn: im = fn(im)
     if white: ImageDraw.Draw(im).rectangle(white, fill=(255, 255, 255))
     if swap_rb: r_, g_, b_ = im.split(); im = Image.merge("RGB", (b_, g_, r_))
     ax.imshow(im); ax.axis("off")
@@ -156,7 +177,7 @@ CT = counts_table(); print("ROIs/patients per stage (panel G, panel H):", CT)
 fig = plt.figure(figsize=(7.4, 10.6)); gs = gridspec.GridSpec(6, 12, figure=fig, left=.075, right=.99, top=.98, bottom=.085, hspace=1.45, wspace=2.2,
                                                                height_ratios=[1.0, 1.25, 1.3, 1.25, 1.5, 1.25])
 ax = fig.add_subplot(gs[0, 0:4]); crop("image2.png", (15, 55, 365, 350), ax, white=(0, 0, 38, 42)); L(fig, ax, "a", dx=-.04, dy=-.005)
-ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 373), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
+ax = fig.add_subplot(gs[0, 4:12]); crop("image2.png", (400, 60, 1428, 362), ax); L(fig, ax, "b", dx=-.01, dy=-.005)
 for j, (k, t) in enumerate((("B", "B"), ("CD8 T", "CD8 T"), ("CD4 T", "CD4 T"))):
     ax = fig.add_subplot(gs[1, 2 * j:2 * j + 2]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "c", dx=-.06)
@@ -187,7 +208,7 @@ for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocy
     ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
     if j == 0: L(fig, ax, "j", dx=-.075)
 ax = fig.add_subplot(gs[4, 0:3]); crop("image2.png", (47, 1328, 312, 1622), ax); L(fig, ax, "k", dx=-.02, dy=-.005)
-ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32)); L(fig, ax, "l", dx=-.03, dy=-.005)
+ax = fig.add_subplot(gs[4, 3:12]); crop("image2.png", (312, 1322, 1428, 1626), ax, white=(0, 0, 24, 32), fn=green_to_blue); L(fig, ax, "l", dx=-.03, dy=-.005)
 ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.062)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
 fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
@@ -208,8 +229,8 @@ for j, (k, t) in enumerate(row_a):
 for j, (k, t) in enumerate(row_b):
     ax = A(xs3[j], 3.3, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
     if j == 0: LI(ax, "b", dx=-.6, dy=.12)
-ax = A(0.35, 1.28, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
-ax = A(2.4, 1.16, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
+ax = A(0.35, 1.28, 1.95, 0.95); crop("image3.png", (30, 1253, 656, 1592), ax, fn=lambda im: recolor_phenotypes(im, skip=[(440, 175, 626, 265), (0, 33, 626, 205)]), text=[(556, 302, "z-scored\nexpression", dict(ha="center", va="top", fontsize=4.6, color="k", linespacing=1.1))]); LI(ax, "c", dx=0, dy=.02)
+ax = A(2.4, 1.16, 1.6, 1.1); crop("image3.png", (665, 1190, 1311, 1610), ax, fn=recolor_phenotypes, white=(0, 0, 50, 45), text=[(18, 215, "Fraction of epithelial cells", dict(rotation=90, ha="center", va="center", fontsize=4.8))]); LI(ax, "d", dx=0, dy=.02)
 ax = A(0.35, -0.02, 3.3, 1.2); crop("image3.png", (98, 1604, 1300, 2062), ax, swap_rb=True); LI(ax, "e", dx=0, dy=.02)
 ax = A(4.1, 2.62, 3.2, 5.0); crop("image3.png", (1330, 100, 2357, 1633), ax, pad_top=70); LI(ax, "f", dx=0, dy=-.17)
 ax = A(4.0, 1.0, 3.35, 1.3); crop("image3.png", (1304, 1700, 2365, 2060), ax); LI(ax, "g", dx=0, dy=.02)
