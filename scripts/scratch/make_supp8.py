@@ -1,4 +1,4 @@
-"""Supplementary Fig. 8 (cross-panel replication of fibroblast density as the correlate of invasive histology).
+"""Supplementary Fig. 8 (cross-panel concordance of fibroblast density as the correlate of invasive histology).
 Inputs: results/robustness/crosspanel_scores.csv (IAC, size, radiology) + results/robustness_det/fibroblast_density_scores.csv (scripts/scratch/fibroblast_claim.py)."""
 import sys, numpy as np, pandas as pd, statsmodels.api as sm
 from scipy import stats
@@ -34,7 +34,7 @@ for k in order:
 lw_ = lowess(d.sH, d.sG, frac=0.7); ax.plot(lw_[:, 0], lw_[:, 1], color="black", lw=1.5, zorder=3)
 ax.set(xlabel="Fibroblast density, panel G (z)", ylabel="Fibroblast density, panel H (z)"); ax.set_ylim(d.sH.min() - .3, d.sH.max() + .3)
 ax.set_title("a   Cross-panel correlation", loc="left"); ax.spines[["top", "right"]].set_visible(False)
-ax.text(0.97, 0.03, f"Spearman \u03c1 = {rho:.2f}, p = {p:.1e}\nn = {len(d)} patients; line: LOWESS", transform=ax.transAxes, va="bottom", ha="right", fontsize=7.6, bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
+ax.text(0.97, 0.03, f"Spearman \u03c1 = {rho:.2f}, p {'< 0.001' if p < 1e-3 else '= %.3f' % p}\nn = {len(d)} patients; line: LOWESS", transform=ax.transAxes, va="bottom", ha="right", fontsize=7.6, bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
 ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc=C[k], mec="#555", label=f"{k} (n = {(d.pathology == k).sum()})") for k in order], loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, frameon=False, fontsize=7.5, handletextpad=0.2, columnspacing=0.9)
 # b
 ax = fig.add_subplot(gs[1]); data = [d.s_comb[d.pathology == k].values for k in order]
@@ -44,7 +44,7 @@ rng = np.random.default_rng(0)
 for i, (k, v) in enumerate(zip(order, data)): ax.scatter(rng.normal(i, 0.07, len(v)), v, s=9, c="#333", alpha=0.45, zorder=3)
 ax.set_xticks(range(3)); ax.set_xticklabels([f"{k}\nn = {len(v)}" for k, v in zip(order, data)])
 ax.set(ylabel="Fibroblast density, both panels (z)"); ax.set_title("b   Fibroblast density by histology", loc="left"); ax.spines[["top", "right"]].set_visible(False)
-ax.text(0.5, -0.2, f"Spearman \u03c1 with histologic grade = {rh:.2f}, p {"< 0.001" if ph < 1e-3 else "= %.3f" % ph}\n(medians: AIS {np.median(data[0]):.2f}, MIA {np.median(data[1]):.2f}, IAC {np.median(data[2]):.2f})", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
+ax.text(0.5, -0.2, f"Spearman \u03c1 with histologic grade = {rh:.2f}, p {'< 0.001' if ph < 1e-3 else '= %.3f' % ph}\n(medians: AIS {np.median(data[0]):.2f}, MIA {np.median(data[1]):.2f}, IAC {np.median(data[2]):.2f})", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 # c
 ax = fig.add_subplot(gs[2]); y = np.arange(len(rows))[::-1]
 for yi, (lab, col, (o, lo, hi, n)) in zip(y, rows):

@@ -53,8 +53,8 @@ l3=axH.legend(handles=[Patch(color=c,label=k.replace(" smokes","")) for k,c in S
 # ---------------- b: microscopy crop from original figure
 import os; DRV5=os.path.expanduser("~/Library/CloudStorage/GoogleDrive-jkim0810@gmail.com/My Drive/01. WCM/GGO/Manuscipt-figures/subfigures/Figure 5/Images/")
 B5={"Group1":("G1_GGO385T_1_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"]),
-    "Group2":("G2_GGO177T_2_YellowaSMA_RedPanCytokeratin_MagentaCD20_CyanCD3.tiff",["PanCK","\u03b1SMA","CD20","CD3"]),
-    "Group3":("G3_GGO133T_1_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"]),
+    "Group2":("G3_GGO133T_1_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"]),   # GGO133 is in the current (k-means) Group 2
+    "Group3":("G2_GGO177T_2_YellowaSMA_RedPanCytokeratin_MagentaCD20_CyanCD3.tiff",["PanCK","\u03b1SMA","CD20","CD3"]),   # GGO177 is in the current Group 3
     "Group4":("G4_GGO319T_2_YellowaSMA_RedPanCytokeratin_WhiteCD15_MagentaCD20_CyanCD8a.tiff",["PanCK","\u03b1SMA","CD20","CD8a","CD15"])}
 KC={"PanCK":"#FF2020","\u03b1SMA":"#FFFF00","CD20":"#FF00FF","CD8a":"#00FFFF","CD3":"#00FFFF","CD15":"#FFFFFF"}
 axB=fig.add_subplot(gs[1]); axB.axis("off"); SLOT=1360; HB=1360     # native pixels (1 px = 1 um), identical scale for all four images -> one true 200 um bar
@@ -85,7 +85,7 @@ for i,c in enumerate(cols):
         else: ax.scatter(np.full(len(v),j)+np.linspace(-.1,.1,len(v)),v,s=14,c=GC[k],edgecolor="k",lw=.5,zorder=3)
     ax.set_xticks(range(4)); ax.set_xticklabels([f"G{k[-1]}\n{N[k]}" for k in G],fontsize=7); ax.set_ylabel(f"{c} score (z)",fontsize=8); ax.spines[["top","right"]].set_visible(False)
     allv=S[c].values; ax.set_ylim(allv.min()-.35,allv.max()+.35)
-    kw=stats.kruskal(*[S.loc[obs.Group==k,c].values for k in ["Group1","Group3","Group4"]]).pvalue; ax.set_title("KW p (G1/G3/G4)\n"+("<0.001" if kw<1e-3 else f"={kw:.3f}"),fontsize=6.5,pad=3)
+    kw=stats.kruskal(*[S.loc[obs.Group==k,c].values for k in ["Group1","Group3","Group4"]]).pvalue; ax.set_title("KW p, descriptive\n"+("<0.001" if kw<1e-3 else f"={kw:.3f}"),fontsize=6.5,pad=3)
 # ---------------- d: ROI PCA ; e: conditional probability
 sub2=gridspec.GridSpecFromSubplotSpec(1,2,subplot_spec=gs[3],width_ratios=[1,1.55],wspace=0.18)
 pca=ad.read_h5ad(R+"results/roi_pca.h5ad"); sc.pp.scale(pca); sc.pp.pca(pca); P=pca.obsm["X_pca"].copy(); P[:,0]*=-1

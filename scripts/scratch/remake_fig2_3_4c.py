@@ -115,7 +115,8 @@ def qf(q):
     if q >= .01: return f"{q:.2f}"
     m_, e_ = f"{q:.1e}".split("e"); return f"{m_}×10$^{{{int(e_)}}}$"
 FOOT = ("Boxes: median and IQR; whiskers 1.5×IQR; points: individual ROIs. Brackets: pairwise contrasts from a linear mixed model "
-        "(patient random intercept, log(1+density)), BH q<0.05 only; no bracket = not significant. n = ROIs per stage.")
+        "(patient random intercept, log(1+density)); four prespecified contrasts were tested (N–AIS, AIS–MIA, MIA–IAC, AIS–IAC; N–MIA and N–IAC were not), "
+        "and only BH q<0.05 are bracketed. n = ROIs per stage.")
 def box(ax, key, title, ylabel=None, nbr=None, top_pct=99.5, headroom=1.0):
     d = series[key]; rng = np.random.default_rng(0)
     for i, s in enumerate(ORDER):
@@ -132,7 +133,7 @@ def box(ax, key, title, ylabel=None, nbr=None, top_pct=99.5, headroom=1.0):
     ax.set_title(fx(title), fontsize=6.5, pad=5 + 8.5 * max(len(sig) if nbr is None else nbr, 1) + 3)
     ax.set_xticks(range(4)); ax.set_xticklabels([f"{s}\n{NROI[key][s]}" for s in ORDER], fontsize=5.5); ax.set_xlabel("n = ROIs", fontsize=4.6, labelpad=1)
     qt = Q.get((key, "trend"), np.nan)
-    ax.text(.5, -.66, f"tumor trend (AIS<MIA<IAC)\nq = {qf(qt)}", transform=ax.transAxes, ha="center", va="top", fontsize=4.8, color="#333", linespacing=1.2)
+    ax.text(.5, -.66, f"trend test, tumors only (AIS<MIA<IAC)\nq = {qf(qt)}", transform=ax.transAxes, ha="center", va="top", fontsize=4.8, color="#333", linespacing=1.2)
     if ylabel: ax.set_ylabel(fx(ylabel), fontsize=6)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
     ax.tick_params(length=2, width=.5, labelsize=6)
@@ -210,9 +211,9 @@ for h_ in lg.legend_handles: h_.set_alpha(1)
 ax.set_title(f"Treg vs CD4/CD8 T (ROIs, n={len(gb)})", fontsize=6.5, pad=8); ax.tick_params(labelsize=6, length=2)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax = fig.add_subplot(gs[2, 0:3]); vec(ax, "Figure2", (37, 283, 143, 398), left=True); L(fig, ax, "f", dx=-.04, dy=-.005)
-ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes (H)", DEN); L(fig, ax, "g", dx=-.075)
-ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T (G)", DENs)
-ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (G)", DENs); L(fig, ax, "h", dx=-.045, dy=.022)
+ax = fig.add_subplot(gs[2, 3:6]); box(ax, "f2_Cytokine+ T", "Cytokine⁺ lymphocytes (IMC panel H)", DEN); L(fig, ax, "g", dx=-.075)
+ax = fig.add_subplot(gs[2, 6:9]); box(ax, "f2_GZMB+ CD8 T", "GZMB⁺ CD8 T (IMC panel G)", DENs)
+ax = fig.add_subplot(gs[2, 9:12]); box(ax, "f2_CTLA4+ Treg", "CTLA4⁺ Treg (IMC panel G)", DENs); L(fig, ax, "h", dx=-.045, dy=.022)
 ax = fig.add_subplot(gs[3, 0:3]); vec(ax, "Figure2", (35, 408, 187, 514), left=True); L(fig, ax, "i", dx=-.04, dy=-.005)
 for j, (k, t) in enumerate((("Mast", "Mast"), ("PMN-MDSC", "PMN-MDSC"), ("Monocyte", "Monocyte"), ("Macrophage", "Macrophage"))):
     ax = fig.add_subplot(gs[3, 3 + 2 * j:5 + 2 * j]) if j < 3 else fig.add_subplot(gs[3, 9:12]); box(ax, "f2_" + k, t, DEN if j == 0 else DENs)
@@ -221,7 +222,7 @@ ax = fig.add_subplot(gs[4, 0:3]); vec(ax, "Figure2", (40, 527, 146, 647), left=T
 ax = fig.add_subplot(gs[4, 3:12]); vec(ax, "Figure2", (143, 521, 592, 645), left=True, mask=[(146, 522, 155, 541)]); L(fig, ax, "l", dx=-.012, dy=.012)
 ax = fig.add_subplot(gs[5, 0:3]); box(ax, "f2_non-M2-like Mac", "non-M2-like (CD163⁻) macrophages", DEN); L(fig, ax, "m", dx=-.062)
 ax = fig.add_subplot(gs[5, 3:6]); box(ax, "f2_M2-like Mac", "M2-like (CD163⁺) macrophages", DENs)
-fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: original ROI-level Mann–Whitney statistics (see legend). Panels a, b, f, i, k, l are image panels from the original figure.", 175)), fontsize=4.6, color="#333", va="bottom")
+fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panel l: ROI-level Mann–Whitney statistics (see legend).", 175)), fontsize=4.6, color="#333", va="bottom")
 fig.savefig(FIG + "fig2_v2.pdf", dpi=400); overlay(FIG + "fig2_v2.pdf", fig, REC, epi=EPI_PHENOTYPE_COLORS, out_png=FIG + "fig2_v2.png", dpi=250); plt.close(fig); REC.clear()
 
 # ================================================================== FIG 3 (explicit inch layout)
@@ -232,7 +233,7 @@ def LI(ax, s, dx=-.5, dy=.02):
     b = ax.get_position(); fig.text(b.x0 + dx / W3, b.y1 + dy / H3, s, fontsize=11, fontweight="bold", va="bottom", ha="left")
 xs3 = [0.65, 1.85, 3.05]; wb, hb = 0.85, 1.05
 row_a = (("CD31+ cells", "CD31⁺ cells"), ("aSMA+ cells", "αSMA⁺ cells"), ("Vimentin+ cells", "Vimentin⁺ cells"))
-row_b = (("RAGE+ epithelial-like", "RAGE⁺ epithelial-like (H)"), ("PanCK+ tumor-like", "PanCK⁺ tumor-like (H)"), ("PanCK+Ki67+ tumor-like", "PanCK⁺Ki67⁺ tumor-like (G)"))
+row_b = (("RAGE+ epithelial-like", "RAGE⁺ epithelial-like (IMC panel H)"), ("PanCK+ tumor-like", "PanCK⁺ tumor-like (IMC panel H)"), ("PanCK+Ki67+ tumor-like", "PanCK⁺Ki67⁺ tumor-like (IMC panel G)"))
 for j, (k, t) in enumerate(row_a):
     ax = A(xs3[j], 5.95, wb, hb); box(ax, "f3_" + k, t, DEN if j == 0 else DENs, nbr=3)
     if j == 0: LI(ax, "a", dx=-.6, dy=.12)
@@ -267,7 +268,7 @@ ax.plot([312 - 200 * SC, 312], [501.5, 501.5], color="white", lw=1.2, zorder=4);
 LI(ax, "e", dx=0, dy=.02)
 ax = A(4.1, 2.62, 3.2, 5.0); vec(ax, "Figure3", (338, 42, 592, 413)); LI(ax, "f", dx=0, dy=-.17)
 ax = A(4.0, 1.0, 3.35, 1.3); vec(ax, "Figure3", (329, 426, 592, 525)); LI(ax, "g", dx=0, dy=.02)
-fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Panels c–g: image/density panels from the original analysis; marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
+fig.text(.01, .004, "\n".join(textwrap.wrap(FOOT + " Marker colors as labeled on each image (PanCK red, RAGE blue, SFTPC green in e).", 175)), fontsize=4.6, color="#333", va="bottom")
 fig.savefig(FIG + "fig3_v2.pdf", dpi=400); overlay(FIG + "fig3_v2.pdf", fig, REC, epi=EPI_PHENOTYPE_COLORS, out_png=FIG + "fig3_v2.png", dpi=250); plt.close(fig); REC.clear()
 
 # ================================================================== FIG 4c
