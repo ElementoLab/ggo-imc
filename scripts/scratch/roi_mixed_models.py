@@ -38,14 +38,16 @@ H = load("panel_h.roi.celltype", {"B": ["B"], "CD4 T": ["CD4 T"], "CD8 T": ["CD8
         "Macrophage": ["Mac. (CD68+, CD163-)", "Mac. (CD163+)"], "Endothelial": ["Endo. (CD31+, aSMA+)"], "Fibroblast (aSMA+)": ["Fib. (aSMA+)"],
         "Epi. RAGE+": ["Epi. (RAGE+)"], "Epi. PanCK+": ["Epi.-like (PanCK+)", "Epi.-like (PanCK++)", "Epi.-like (PanCK++, SFTPC+)", "Epi.-like (PanCK+, RAGE+, SFTPC+)"]})
 P("patient missing:", G.patient.isna().sum(), H.patient.isna().sum())
+PERSON = pd.read_csv(R + "results/robustness_det/inferred_person.csv", index_col=0)["person"].to_dict()
+for D in (G, H): D["person"] = D.patient.map(lambda i: f"P{PERSON[i]}" if i in PERSON else i)   # lesion ID -> person; mixed models group by person
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}
 PAIRS = [("N", "AIS"), ("AIS", "MIA"), ("MIA", "IAC"), ("AIS", "IAC"), ("N", "MIA"), ("N", "IAC")]
 
 rows = []
 for pname, D in (("G", G), ("H", H)):
     P(f"\nPanel {pname}: ROIs by stage {D.stage.value_counts().reindex(ORDER).to_dict()}; patients {D.patient.nunique()}; ROIs/patient median {D.groupby('patient').size().median():.0f}")
-    for ct in [c for c in D.columns if c not in ("stage", "patient", "area")]:
-        d = D[["stage", "patient", "area", ct]].dropna(subset=["patient"]).copy()
+    for ct in [c for c in D.columns if c not in ("stage", "patient", "person", "area")]:
+        d = D[["stage", "patient", "person", "area", ct]].dropna(subset=["patient"]).copy()
         d["y"] = np.log1p(d[ct]); d["rank"] = d.stage.map(RANK)
         # (0) original: ROI-level pairwise MWU
         for a_, b_ in PAIRS:
@@ -54,7 +56,7 @@ for pname, D in (("G", G), ("H", H)):
                              effect=np.log2((y.mean() + 1) / (x.mean() + 1))))
         # (a) LMM categorical contrasts (reference N), pairwise via Wald on coefficient differences
         try:
-            mm = smf.mixedlm("y ~ C(stage, Treatment('N'))", d, groups=d["patient"]).fit(reml=True, method="lbfgs")
+            mm = smf.mixedlm("y ~ C(stage, Treatment('N'))", d, groups=d["person"]).fit(reml=True, method="lbfgs")
             names = list(mm.fe_params.index); cov = mm.cov_params().loc[names, names]
             beta = {"N": 0.0, **{s: mm.fe_params[f"C(stage, Treatment('N'))[T.{s}]"] for s in ORDER[1:]}}
             idx = {s: names.index(f"C(stage, Treatment('N'))[T.{s}]") for s in ORDER[1:]}
@@ -65,13 +67,13 @@ for pname, D in (("G", G), ("H", H)):
                 est = float(L @ mm.fe_params.values); se = float(np.sqrt(L @ cov.values @ L)); z = est / se
                 rows.append(dict(panel=pname, celltype=ct, test="LMM", contrast=f"{a_}->{b_}", p=2 * stats.norm.sf(abs(z)), effect=est / np.log(2)))
             # linear trend N<AIS<MIA<IAC and trend within tumors
-            tr = smf.mixedlm("y ~ rank", d, groups=d["patient"]).fit(reml=True, method="lbfgs")
+            tr = smf.mixedlm("y ~ rank", d, groups=d["person"]).fit(reml=True, method="lbfgs")
             rows.append(dict(panel=pname, celltype=ct, test="LMM", contrast="trend(N<AIS<MIA<IAC)", p=tr.pvalues["rank"], effect=tr.params["rank"] / np.log(2)))
             dt = d[d.stage != "N"]
-            tt = smf.mixedlm("y ~ rank", dt, groups=dt["patient"]).fit(reml=True, method="lbfgs")
+            tt = smf.mixedlm("y ~ rank", dt, groups=dt["person"]).fit(reml=True, method="lbfgs")
             rows.append(dict(panel=pname, celltype=ct, test="LMM", contrast="trend(AIS<MIA<IAC)", p=tt.pvalues["rank"], effect=tt.params["rank"] / np.log(2)))
             nt = d.assign(tumor=(d.stage != "N").astype(int))
-            nm = smf.mixedlm("y ~ tumor", nt, groups=nt["patient"]).fit(reml=True, method="lbfgs")
+            nm = smf.mixedlm("y ~ tumor", nt, groups=nt["person"]).fit(reml=True, method="lbfgs")
             rows.append(dict(panel=pname, celltype=ct, test="LMM", contrast="normal->tumor", p=nm.pvalues["tumor"], effect=nm.params["tumor"] / np.log(2)))
         except Exception as e:
             P("LMM fail", pname, ct, e)

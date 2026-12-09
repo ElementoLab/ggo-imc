@@ -1,22 +1,7 @@
-"""Lesion IDs (GGO###) are not unique people. Infer person = identical sex, race, smoking status, pack-years and age AND study IDs within 6 of each other
-(de-identified data: an inference, to be confirmed against the clinical key). Re-test the fibroblast-density vs IAC association accounting for clustering."""
+"""Re-test fibroblast density vs IAC with the person (MRN-derived map, make_person_map.py) as the cluster."""
 import numpy as np, pandas as pd, anndata as ad, statsmodels.api as sm, warnings; warnings.filterwarnings("ignore")
-d = pd.read_excel("metadata/De-identified J&J Clinical Annotations_UpdatedAAH031523 (1).xlsx")
-d["id"] = "GGO" + d["DNA SEQUENCED CASES"].astype(str).str.extract(r"(?i)gg[o0](\d+)")[0].fillna(d["TMA: GGO# (T)"].astype(str).str.extract(r"(?i)ggo\s*(\d+)")[0]).astype(str)
 o = ad.read_h5ad("results/patient_celltype_broad_density_group_det.h5ad").obs
-a = d[d.id.isin(o.index)].drop_duplicates("id").copy()
-a["sex"] = a.Gender.astype(str).str.strip().str.upper().str[0]
-for c in ("Race", "Smoking Status"): a[c] = a[c].astype(str).str.strip().str.upper()
-a["n"] = a.id.str[3:].astype(int); a = a.sort_values("n")
-person = {}; last = {}; k = 0
-for r in a.itertuples():
-    key = (r.sex, r.Race, a.loc[r.Index, "Smoking Status"], str(r.Packyrs), str(r.Age))
-    if key in last and r.n - last[key][0] <= 6: pid = last[key][1]
-    else: k += 1; pid = k
-    person[r.id] = pid; last[key] = (r.n, pid)
-s = pd.Series(person, name="person"); sizes = s.value_counts()
-print(f"lesion IDs {len(s)} -> inferred people {s.nunique()}; people with >1 lesion {int((sizes>1).sum())}, covering {int(sizes[sizes>1].sum())} lesions; max {sizes.max()}")
-s.to_csv("results/robustness_det/inferred_person.csv")
+s = pd.read_csv("results/robustness_det/inferred_person.csv", index_col=0)["person"]
 f = pd.read_csv("results/robustness_det/fibroblast_density_scores.csv", index_col=0); print("score columns:", list(f.columns))
 col = [c for c in f.columns if "comb" in c.lower() or "both" in c.lower() or "mean" in c.lower()]; col = col[0] if col else f.columns[-1]
 x = f[col]; x = (x - x.mean()) / x.std()

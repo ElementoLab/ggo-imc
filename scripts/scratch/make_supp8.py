@@ -34,7 +34,7 @@ for k in order:
 lw_ = lowess(d.sH, d.sG, frac=0.7); ax.plot(lw_[:, 0], lw_[:, 1], color="black", lw=1.5, zorder=3)
 ax.set(xlabel="Fibroblast density, panel G (z)", ylabel="Fibroblast density, panel H (z)"); ax.set_ylim(d.sH.min() - .3, d.sH.max() + .3)
 ax.set_title("a   Cross-panel correlation", loc="left"); ax.spines[["top", "right"]].set_visible(False)
-ax.text(0.97, 0.03, f"Spearman \u03c1 = {rho:.2f}, p {'< 0.001' if p < 1e-3 else '= %.3f' % p}\nn = {len(d)} patients; line: LOWESS", transform=ax.transAxes, va="bottom", ha="right", fontsize=7.6, bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
+ax.text(0.97, 0.03, f"Spearman \u03c1 = {rho:.2f}, p {'< 0.001' if p < 1e-3 else '= %.3f' % p}\nn = {len(d)} lesions; line: LOWESS", transform=ax.transAxes, va="bottom", ha="right", fontsize=7.6, bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
 ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc=C[k], mec="#555", label=f"{k} (n = {(d.pathology == k).sum()})") for k in order], loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, frameon=False, fontsize=7.5, handletextpad=0.2, columnspacing=0.9)
 # b
 ax = fig.add_subplot(gs[1]); data = [d.s_comb[d.pathology == k].values for k in order]

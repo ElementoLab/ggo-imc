@@ -103,7 +103,7 @@ for k in ["N"]+G:
     xy=P[m,:2]; mu[k]=xy.mean(0); ev,evec=np.linalg.eigh(np.cov(xy.T)); ang=np.degrees(np.arctan2(evec[1,1],evec[0,1]))
     axD.add_patch(Ellipse(mu[k],2*np.sqrt(ev[1]),2*np.sqrt(ev[0]),angle=ang,fc=cd[k],ec="none",alpha=.28,zorder=1))
 for tgt,c in (("Group3",GC["Group3"]),("Group4",GC["Group4"])): axD.add_patch(FancyArrowPatch(mu["N"],mu[tgt],arrowstyle="->",mutation_scale=14,color=c,lw=1.6,zorder=4))
-axD.set(xlabel=f"PC1 ({var[0]:.1f}%)",ylabel=f"PC2 ({var[1]:.1f}%)"); axD.legend(fontsize=7.5,frameon=False,title="Dots: ROIs; group = patient-level assignment",title_fontsize=6.5,alignment="left",loc="upper left",bbox_to_anchor=(0,-.17),ncol=2,handletextpad=.2,columnspacing=.8); axD.spines[["top","right"]].set_visible(False)
+axD.set(xlabel=f"PC1 ({var[0]:.1f}%)",ylabel=f"PC2 ({var[1]:.1f}%)"); axD.legend(fontsize=7.5,frameon=False,title="Dots: ROIs; group = lesion-level assignment",title_fontsize=6.5,alignment="left",loc="upper left",bbox_to_anchor=(0,-.17),ncol=2,handletextpad=.2,columnspacing=.8); axD.spines[["top","right"]].set_visible(False)
 subE=gridspec.GridSpecFromSubplotSpec(1,5,subplot_spec=sub2[1],wspace=0.12); hist=["AIS","MIA","IAC"]; pc=[HC[h] for h in hist]; rad=RADIO_ORDER
 o2=obs[obs.radio.isin(rad)]
 def draw(ax,df,title,color=None):
@@ -114,11 +114,11 @@ def draw(ax,df,title,color=None):
         for h,c in zip(hist,pc):
             p=100*(d.pathology.astype(str)==h).mean(); ax.bar(i,p,bottom=b,color=c,width=.8,edgecolor="none"); b+=p
         ax.text(i,102,f"n={n}",ha="center",fontsize=6.5)
-    if empt: ax.text(np.mean(empt),50,"no patients",ha="center",va="center",fontsize=6.5,color="gray",rotation=90)
+    if empt: ax.text(np.mean(empt),50,"no lesions",ha="center",va="center",fontsize=6.5,color="gray",rotation=90)
     ax.set_xticks(range(3)); ax.set_xticklabels(rad,fontsize=7); ax.set_ylim(0,112); ax.set_title(title,fontsize=8,pad=10,color="k"); ax.spines[["top","right"]].set_visible(False)
     if color: ax.plot([-.4,2.4],[111,111],color=color,lw=4,clip_on=False)
 axs=[fig.add_subplot(subE[i]) for i in range(5)]
-draw(axs[0],o2,"All patients")
+draw(axs[0],o2,"All lesions")
 for ax,k in zip(axs[1:],G): draw(ax,o2[o2.Group==k],f"G{k[-1]} ({100*N[k]/tot:.1f}%)",GC[k]); ax.set_yticklabels([])
 axs[0].set_ylabel("P(histology | radiology, group) (%)",fontsize=8)
 axs[2].legend(handles=[Patch(color=c,label=h) for h,c in zip(hist,pc)],loc="upper center",bbox_to_anchor=(0.5,-0.12),ncol=3,frameon=False,fontsize=8)

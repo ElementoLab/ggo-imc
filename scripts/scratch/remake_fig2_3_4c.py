@@ -39,7 +39,8 @@ for pnl in ("panel_g", "panel_h"):
 m = pd.concat(m).drop_duplicates("roi").set_index("roi")["description"].astype(str)
 PAT = m.str.extract(r"^(GGO\d+)")[0]
 G, H = roi_table("g"), roi_table("h")
-for D in (G, H): D["patient"] = PAT.reindex(D.index).values
+PERSON = pd.read_csv(R + "results/robustness_det/inferred_person.csv", index_col=0)["person"].to_dict()   # lesion ID -> person (make_person_map.py)
+for D in (G, H): D["patient"] = PAT.reindex(D.index).map(lambda i: f"P{PERSON[i]}" if i in PERSON else i).values
 G["T reg"] = G["T reg"]; print("ROIs: G", len(G), "H", len(H), "| missing patient:", G.patient.isna().sum(), H.patient.isna().sum())
 
 def pos_density(path, mask_fn, pos_fn, roi_ref):
