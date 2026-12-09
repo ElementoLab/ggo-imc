@@ -11,8 +11,9 @@ d=s.join(o[["EGFR","KRAS","TP53","RBM10","Smoking Status"]]).join(f[["comb"]].re
 d["PS"]=(d.radio=="PS")*1.; d["S"]=(d.radio=="S")*1.; d.loc[~d.radio.isin(["PNS","PS","S"]),["PS","S"]]=np.nan
 for c in ["EGFR","KRAS","TP53","RBM10"]: d[c+"_m"]=(d[c]=="MUT")*1.; d.loc[d[c].isna(),c+"_m"]=np.nan
 d["smk"]=(d["Smoking Status"].astype(str).str.lower().str.contains("former|current"))*1.; d.loc[d["Smoking Status"].isna(),"smk"]=np.nan
+PM=pd.read_csv(R+"metadata/deidentified_patient_key.csv",index_col=0)["person"]   # de-identified patient key
 def fit(cols):
-    g=d.dropna(subset=cols+["IAC"]); m=sm.Logit(g.IAC,sm.add_constant(g[cols])).fit(disp=0); ci=np.exp(m.conf_int().loc["fib"]); return f"OR/SD={np.exp(m.params['fib']):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues['fib']:.4f} n={len(g)}"
+    g=d.dropna(subset=cols+["IAC"]); m=sm.Logit(g.IAC,sm.add_constant(g[cols])).fit(disp=0,cov_type="cluster",cov_kwds={"groups":PM.reindex(g.index).values}); ci=np.exp(m.conf_int().loc["fib"]); return f"OR/SD={np.exp(m.params['fib']):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues['fib']:.4f} n={len(g)}"
 P("fib + size, radiology:",fit(["fib","size","PS","S"]))
 P("fib + radiology + EGFR/KRAS/TP53 + smoking + size:",fit(["fib","size","PS","S","EGFR_m","KRAS_m","TP53_m","smk"]))
 P("fib + EGFR/KRAS/TP53/RBM10 only:",fit(["fib","EGFR_m","KRAS_m","TP53_m","RBM10_m"]))
@@ -24,8 +25,8 @@ def cvauc(cols):
     a=[]; X=g[cols].values; yv=g.IAC.values
     for r in range(50):
         pred=np.zeros(len(g))
-        from sklearn.model_selection import StratifiedKFold
-        for tr,te in StratifiedKFold(5,shuffle=True,random_state=r).split(X,yv):
+        from sklearn.model_selection import StratifiedGroupKFold
+        for tr,te in StratifiedGroupKFold(5,shuffle=True,random_state=r).split(X,yv,groups=PM.reindex(g.index).values):
             pred[te]=LogisticRegression(max_iter=2000).fit(X[tr],yv[tr]).predict_proba(X[te])[:,1]
         a.append(roc_auc_score(yv,pred))
     return np.mean(a)

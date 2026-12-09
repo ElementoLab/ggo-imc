@@ -2,11 +2,12 @@
 import numpy as np, pandas as pd, anndata as ad, warnings, itertools
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import roc_auc_score
 import statsmodels.api as sm
 from statsmodels.miscmodels.ordinal_model import OrderedModel
 warnings.filterwarnings("ignore"); R="/Users/junbumkim/Documents/projects/active/ggo-imc/"; OUT=R+"results/robustness_det/"; log=[]
+_PM=__import__('pandas').read_csv("/Users/junbumkim/Documents/projects/active/ggo-imc/metadata/deidentified_patient_key.csv",index_col=0)["person"]
 def P(*a): s=" ".join(map(str,a)); print(s); log.append(s)
 def load(f):
     a=ad.read_h5ad(R+f"results/{f}.h5ad"); X=a.X.toarray() if hasattr(a.X,"toarray") else a.X; return pd.DataFrame(X,index=a.obs_names,columns=a.var_names)
@@ -40,7 +41,7 @@ def cv(trainZ,testZ,reps=50,C=0.1):
     aucs=[]
     for r in range(reps):
         pred=np.zeros(len(y))
-        for tr,te in StratifiedKFold(5,shuffle=True,random_state=r).split(trainZ,y):
+        for tr,te in StratifiedGroupKFold(5,shuffle=True,random_state=r).split(trainZ,y,groups=_PM.reindex(trainZ.index).values):
             m=LogisticRegression(C=C,max_iter=2000).fit(trainZ.values[tr],y[tr]); pred[te]=testZ.values[te]@m.coef_[0]
         aucs.append(roc_auc_score(y,pred))
     return np.mean(aucs),np.percentile(aucs,[2.5,97.5])
@@ -50,7 +51,7 @@ for nm,(a,b) in {"train G -> test H":(Gz[shared],Hz[shared]),"train H -> test G"
 rng=np.random.default_rng(0); perm=[]; yy=y.copy()
 for r in range(200):
     y_=rng.permutation(yy); pred=np.zeros(len(y))
-    for tr,te in StratifiedKFold(5,shuffle=True,random_state=r).split(Gz[shared],y_):
+    for tr,te in StratifiedGroupKFold(5,shuffle=True,random_state=r).split(Gz[shared],y_,groups=_PM.reindex(Gz.index).values):
         m=LogisticRegression(C=.1,max_iter=2000).fit(Gz[shared].values[tr],y_[tr]); pred[te]=Hz[shared].values[te]@m.coef_[0]
     perm.append(roc_auc_score(y_,pred))
 m,_=cv(Gz[shared],Hz[shared],reps=20); P(f"    permuted-label G->H AUC: mean {np.mean(perm):.2f}, 95th pct {np.percentile(perm,95):.2f}; observed {m:.2f}; empirical p={(1+(np.array(perm)>=m).sum())/201:.3f}")

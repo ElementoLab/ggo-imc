@@ -5,7 +5,7 @@ head = src[:src.index("rows = []\nfor k, d in series.items():")]
 body = src[src.index("rows = []\nfor k, d in series.items():"):src.index('S.to_csv(OUT + "fig2_3_4c_lmm.csv"')]
 ns = {}; exec(head, ns)
 exec(body, ns); base = ns["S"].copy()
-p = pd.read_csv("results/robustness_det/inferred_person.csv", index_col=0)["person"].to_dict()
+p = pd.read_csv("metadata/deidentified_patient_key.csv", index_col=0)["person"].to_dict()
 for k, d in ns["series"].items():
     d = d.copy(); d["patient"] = [str(p.get(x, x)) for x in d.patient.astype(str)]; ns["series"][k] = d
 exec(body, ns); new = ns["S"].copy()

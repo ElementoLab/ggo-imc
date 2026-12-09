@@ -15,17 +15,19 @@ z=lambda D:(D-D.mean())/D.std(); Gz,Hz=z(G),z(H)
 y=cs.IAC.values; path=cs.pathology.astype(str); ordy=path.map({"AIS":0,"MIA":1,"IAC":2}).values
 fib=pd.DataFrame({"G":Gz["Fib."],"H":Hz["Fib."]}); fib["comb"]=z(fib[["G","H"]]).mean(1); fib["comb"]=(fib.comb-fib.comb.mean())/fib.comb.std()
 P("n=",len(y),"IAC=",y.sum(),"| Fib. density G vs H Spearman rho=%.2f"%stats.spearmanr(fib.G,fib.H)[0])
+PM=pd.read_csv(R+"metadata/deidentified_patient_key.csv",index_col=0)["person"]   # de-identified patient key
+PER=PM.reindex(idx).values
 def lg(x,extra=None,mask=None):
     X=pd.DataFrame({"x":x}); 
     if extra is not None: X=pd.concat([X,extra],axis=1)
-    d=X.assign(y=y).dropna(); m=sm.Logit(d.y,sm.add_constant(d.drop(columns="y").astype(float))).fit(disp=0); ci=np.exp(m.conf_int().loc["x"]); return f"OR/SD={np.exp(m.params['x']):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues['x']:.4f} n={len(d)}"
+    d=X.assign(y=y).dropna(); m=sm.Logit(d.y,sm.add_constant(d.drop(columns="y").astype(float))).fit(disp=0,cov_type="cluster",cov_kwds={"groups":PER[d.index.values]}); ci=np.exp(m.conf_int().loc["x"]); return f"OR/SD={np.exp(m.params['x']):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues['x']:.4f} n={len(d)}"
 for n in ["G","H","comb"]: P(f"[1] fibroblast density, {n}:",lg(fib[n].values),f"| AUC={roc_auc_score(y,fib[n]):.2f}")
 size=pd.to_numeric(cs["size"],errors="coerce"); rad=pd.get_dummies(cs.radio.where(cs.radio.isin(["PNS","PS","S"])),drop_first=True).astype(float)
 rad.loc[cs.radio.isna()|~cs.radio.isin(["PNS","PS","S"])]=np.nan
 P("[2] +size:",lg(fib.comb.values,pd.DataFrame({"size":size.values},index=fib.index).reset_index(drop=True)) if False else lg(fib.comb.values,pd.DataFrame({"size":size.values})))
 P("    +radiology:",lg(fib.comb.values,rad.reset_index(drop=True)))
 P("    +size+radiology:",lg(fib.comb.values,pd.concat([pd.DataFrame({"size":size.values}),rad.reset_index(drop=True)],axis=1)))
-pn=(cs.radio=="PNS").values; m=sm.Logit(y[pn],sm.add_constant(fib.comb.values[pn])).fit(disp=0); ci=np.exp(m.conf_int()[1]); P(f"    PNS only: OR/SD={np.exp(m.params[1]):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues[1]:.3f} n={pn.sum()}")
+pn=(cs.radio=="PNS").values; m=sm.Logit(y[pn],sm.add_constant(fib.comb.values[pn])).fit(disp=0,cov_type="cluster",cov_kwds={"groups":PER[pn]}); ci=np.exp(m.conf_int()[1]); P(f"    PNS only: OR/SD={np.exp(m.params[1]):.2f} ({ci[0]:.2f}-{ci[1]:.2f}) p={m.pvalues[1]:.3f} n={pn.sum()}")
 # family-wise: max-|t| permutation over all 16 types (z within panel, average shared)
 allT=pd.concat([Gz.drop(columns=["Low Expr.","Other"]).add_prefix("G:"),Hz.drop(columns=["Low Expr."]).add_prefix("H:")],axis=1)
 def stat(Y): return np.array([abs(stats.spearmanr(allT[c],Y)[0]) for c in allT])
@@ -55,4 +57,13 @@ for _ in range(1000):
         a0=sm.Logit(b.y,sm.add_constant(b.drop(columns=["y","f"]))).fit(disp=0); a1=sm.Logit(b.y,sm.add_constant(b.drop(columns=["y"]))).fit(disp=0); bs.append(roc_auc_score(b.y,a1.predict())-roc_auc_score(b.y,a0.predict()))
     except Exception: pass
 P(f"    bootstrap delta-AUC (apparent): median {np.median(bs):.3f}, 95% {np.percentile(bs,2.5):.3f} to {np.percentile(bs,97.5):.3f}")
+# [7] one lesion per patient: max-statistic permutation and proportional odds on independent observations
+r1=np.random.default_rng(1); BY=[np.flatnonzero(PER==u) for u in np.unique(PER)]; names=list(allT.columns); M=allT.values
+res={"G:Fib.":[],"H:Fib.":[],"G:Mesen.-like":[]}; po=[]
+for _ in range(100):
+    pk=np.array([r1.choice(ix) for ix in BY]); A=stats.rankdata(M[pk],axis=0); A=(A-A.mean(0))/A.std(0); yr=stats.rankdata(ordy[pk]); yr=(yr-yr.mean())/yr.std()
+    ob_=np.abs(A.T@yr)/len(pk); null=np.abs(A.T@np.array([r1.permutation(yr) for _ in range(2000)]).T).max(0)/len(pk)
+    for k in res: res[k].append((1+(null>=ob_[names.index(k)]).sum())/2001)
+    om_=OrderedModel(ordy[pk],pd.DataFrame({"x":fib.comb.values[pk]}),distr="logit").fit(method="bfgs",disp=0); po.append(np.exp(om_.params["x"]))
+P("[7] one lesion per patient (100 draws), family-wise p median (2.5-97.5%):",{k:"%.4f (%.4f-%.4f)"%(np.median(v),*np.percentile(v,[2.5,97.5])) for k,v in res.items()},"| proportional-odds OR median %.2f"%np.median(po))
 fib.to_csv(OUT+"fibroblast_density_scores.csv"); open(OUT+"fibroblast_claim.txt","w").write("\n".join(log))

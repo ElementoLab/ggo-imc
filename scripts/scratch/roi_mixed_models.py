@@ -38,7 +38,7 @@ H = load("panel_h.roi.celltype", {"B": ["B"], "CD4 T": ["CD4 T"], "CD8 T": ["CD8
         "Macrophage": ["Mac. (CD68+, CD163-)", "Mac. (CD163+)"], "Endothelial": ["Endo. (CD31+, aSMA+)"], "Fibroblast (aSMA+)": ["Fib. (aSMA+)"],
         "Epi. RAGE+": ["Epi. (RAGE+)"], "Epi. PanCK+": ["Epi.-like (PanCK+)", "Epi.-like (PanCK++)", "Epi.-like (PanCK++, SFTPC+)", "Epi.-like (PanCK+, RAGE+, SFTPC+)"]})
 P("patient missing:", G.patient.isna().sum(), H.patient.isna().sum())
-PERSON = pd.read_csv(R + "results/robustness_det/inferred_person.csv", index_col=0)["person"].to_dict()
+PERSON = pd.read_csv(R + "metadata/deidentified_patient_key.csv", index_col=0)["person"].to_dict()
 for D in (G, H): D["person"] = D.patient.map(lambda i: f"P{PERSON[i]}" if i in PERSON else i)   # lesion ID -> person; mixed models group by person
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}
 PAIRS = [("N", "AIS"), ("AIS", "MIA"), ("MIA", "IAC"), ("AIS", "IAC"), ("N", "MIA"), ("N", "IAC")]

@@ -18,8 +18,9 @@ for c in ["sG", "sH", "s_comb"]: d[c + "_z"] = zz(d[c])
 d["PS"] = (d.radio == "PS") * 1.0; d["S"] = (d.radio == "S") * 1.0; d.loc[~d.radio.isin(["PNS", "PS", "S"]), ["PS", "S"]] = np.nan
 order = ["AIS", "MIA", "IAC"]; C = pp.STAGE_COLORS
 
+PERSON = pd.read_csv(R + "metadata/deidentified_patient_key.csv", index_col=0)["person"]
 def logit(df, cols):
-    df = df.dropna(subset=cols + ["IAC"]); m = sm.Logit(df.IAC, sm.add_constant(df[cols].astype(float))).fit(disp=0); ci = np.exp(m.conf_int()).iloc[1]
+    df = df.dropna(subset=cols + ["IAC"]); m = sm.Logit(df.IAC, sm.add_constant(df[cols].astype(float))).fit(disp=0, cov_type="cluster", cov_kwds={"groups": PERSON.reindex(df.index).values}); ci = np.exp(m.conf_int()).iloc[1]
     return np.exp(m.params.iloc[1]), ci[0], ci[1], len(df)
 rows = [("IMC panel G", pp.PANEL_COLORS["G"], logit(d, ["sG_z"])), ("IMC panel H", pp.PANEL_COLORS["H"], logit(d, ["sH_z"])),
         ("Combined", "black", logit(d, ["s_comb_z"])), ("Combined\n+ size", "black", logit(d, ["s_comb_z", "size"])), ("Combined\n+ size, radiology", "black", logit(d, ["s_comb_z", "size", "PS", "S"])),
@@ -55,7 +56,7 @@ for yi, (lab, col, (o, lo, hi, n)) in zip(y, rows):
 ax.text(1.05, 1.0, "OR (95% CI)", transform=ax.transAxes, fontsize=7.6, fontweight="bold", va="bottom"); ax.text(1.42, 1.0, "n", transform=ax.transAxes, fontsize=7.6, fontweight="bold", va="bottom", ha="center")
 ax.axvline(1, ls="--", color="gray", lw=1); ax.set_xscale("log"); ax.set_xticks([1, 2, 4, 8]); ax.set_xticklabels(["1", "2", "4", "8"]); ax.set_xlim(0.8, 9); ax.minorticks_off()
 ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=8); ax.set_ylabel("Model"); ax.set_xlabel("Odds ratio for IAC per s.d. of fibroblast density")
-ax.set_title("c   Association with invasive adenocarcinoma", loc="left"); ax.spines[["top", "right"]].set_visible(False)
+ax.set_title("c   Association with IAC (patient-clustered CI)", loc="left"); ax.spines[["top", "right"]].set_visible(False)
 fig.savefig(FIG + "supp_fig8_crosspanel.png", dpi=250, bbox_inches="tight"); fig.savefig(FIG + "supp_fig8_crosspanel.pdf", bbox_inches="tight")
 from PIL import Image; im = Image.open(FIG + "supp_fig8_crosspanel.png"); print("size", im.size, "aspect h/w", round(im.size[1] / im.size[0], 4))
 print({r[0].replace("\n", " "): tuple(round(float(x), 2) for x in r[2]) for r in rows}, "rho", round(rho, 2), p, "grade rho", round(rh, 3), round(ph, 3))

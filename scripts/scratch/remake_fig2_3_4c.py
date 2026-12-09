@@ -39,7 +39,7 @@ for pnl in ("panel_g", "panel_h"):
 m = pd.concat(m).drop_duplicates("roi").set_index("roi")["description"].astype(str)
 PAT = m.str.extract(r"^(GGO\d+)")[0]
 G, H = roi_table("g"), roi_table("h")
-PERSON = pd.read_csv(R + "results/robustness_det/inferred_person.csv", index_col=0)["person"].to_dict()   # lesion ID -> person (make_person_map.py)
+PERSON = pd.read_csv(R + "metadata/deidentified_patient_key.csv", index_col=0)["person"].to_dict()   # lesion ID -> person (make_person_map.py)
 for D in (G, H): D["patient"] = PAT.reindex(D.index).map(lambda i: f"P{PERSON[i]}" if i in PERSON else i).values
 G["T reg"] = G["T reg"]; print("ROIs: G", len(G), "H", len(H), "| missing patient:", G.patient.isna().sum(), H.patient.isna().sum())
 
@@ -277,5 +277,6 @@ fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.7)); fig.subplots_adjust(wspace=.6
 for ax, (k, t) in zip(axs, (("Epithelial/tumor", "Epithelial/tumor\nmicroenvironment"), ("Tumor/stroma interface", "Tumor/stroma\ninterface"), ("Tertiary lymphoid structure", "Tertiary lymphoid\nstructure"))):
     box(ax, "f4_" + k, t, "Area occupied (×10$^{-2}$ mm$^{2}$ per ROI)" if k.startswith("Epi") else "×10$^{-2}$ mm$^{2}$ per ROI", nbr=3, top_pct=100, headroom=1.04)
 fig.text(.01, .01, "\n".join(textwrap.wrap(FOOT.replace("log(1+density)", "log(1+area)").replace("points: individual ROIs", "points: individual ROIs; raw area plotted"), 150)), fontsize=4.4, color="#333", va="bottom")
+fig.text(.008, .985, "c", fontsize=11, fontweight="bold", va="top"); fig.text(.99, .985, "patients per stage (N/AIS/MIA/IAC): 89/42/40/34", fontsize=5.5, ha="right", va="top", color="#333")
 fig.savefig(FIG + "fig4c_v2.png", dpi=250); fig.savefig(FIG + "fig4c_v2.pdf"); plt.close(fig)
 print("done")

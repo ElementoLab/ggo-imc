@@ -1,7 +1,7 @@
 """Re-test fibroblast density vs IAC with the person (MRN-derived map, make_person_map.py) as the cluster."""
 import numpy as np, pandas as pd, anndata as ad, statsmodels.api as sm, warnings; warnings.filterwarnings("ignore")
 o = ad.read_h5ad("results/patient_celltype_broad_density_group_det.h5ad").obs
-s = pd.read_csv("results/robustness_det/inferred_person.csv", index_col=0)["person"]
+s = pd.read_csv("metadata/deidentified_patient_key.csv", index_col=0)["person"]
 f = pd.read_csv("results/robustness_det/fibroblast_density_scores.csv", index_col=0); print("score columns:", list(f.columns))
 col = [c for c in f.columns if "comb" in c.lower() or "both" in c.lower() or "mean" in c.lower()]; col = col[0] if col else f.columns[-1]
 x = f[col]; x = (x - x.mean()) / x.std()

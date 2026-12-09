@@ -2,7 +2,7 @@
 
 | Claim | Where | Evidence | Status |
 |---|---|---|---|
-| Group 4 IAC 52% vs 28.5% cohort, Fisher p=0.006 | Results, Abstract | repro/group4_robustness.md | Reproduced (p=0.0061). Best-of-4 p=0.017; adjusted OR 3.3 (1.2-8.7) |
+| Group 4 IAC 52% vs 28.5% cohort, Fisher p=0.006 | Results, Abstract | repro/group4_robustness.md | Reproduced (p=0.0061). Best-of-4 p=0.016 (one lesion/patient 0.026); adjusted OR 3.3 (1.2-9.5) |
 | Group 4 radiologically similar | Results, Abstract | PNS 56.5 vs 51.6%, p=0.82; power 0.62 for 25-pt diff | Supported but under-powered; wording hedged |
 | Fibrotic phenotype not just invasion | Discussion | Fib/Mesen higher in G4 AIS+MIA, p<=0.0005 | Supported |
 | Groups are discrete | Results | silhouette 0.07-0.12 | Weak; framed as continuum, continuous score added |
@@ -14,7 +14,7 @@
 | Endothelial/aSMA+/vimentin+ increase, 'strengthen' with progression, adj p<=0.046 | Results/Fig 3a | same | aSMA+ and vimentin+ hold within tumors; endothelial fails within tumors (q>=0.65); text revised |
 | Mast, PMN-MDSC acute early rise, plateau | Results/Fig 2j-k | same | Holds |
 | Unit of analysis for density tests | Methods | scripts/celltype_differential_abundance.py | ROI (clustering ignored); LMM sensitivity analysis added |
-| Fibroblast density associated with IAC, replicated by two independent panels | Abstract, Results | OR 2.6 (1.6-4.2); panel G 2.0, H 2.7; rho(G,H)=0.68; family-wise p 0.0015 (H), 0.05 (G); adjusted incl. genotype/smoking 3.2 (1.6-6.1); PNS-only 2.2 (1.1-4.4) | Supported; selected post hoc from 24 densities (FW-controlled); needs external cohort |
+| Fibroblast density associated with IAC, replicated by two independent panels | Abstract, Results | OR 2.6 (1.6-4.3); panel G 2.0, H 2.7; rho(G,H)=0.68; family-wise p 0.0015 (H), 0.05 (G); adjusted incl. genotype/smoking 3.2 (1.4-7.0); PNS-only 2.2 (1.1-4.4) | Supported; selected post hoc from 24 densities (FW-controlled); needs external cohort |
 | Fibroblast density adds to radiology; partly tracks it | Abstract, Results | LRT p=1e-4; CV AUC 0.66->0.77; fib vs radiology Kruskal p=0.063 (PNS -0.33, PS -0.11, S 0.39) | Supported; 'unrelated to CT' claim withdrawn |
 | Immune-poor framing | (removed) | CD4/CD8 higher in IAC (OR 1.9/1.7); composite fib-minus-immune OR 1.4 when defined identically on shared types (p=0.10), rank 30/60 of signatures | Not supported; replaced by fibroblast-rich framing |
 | Cross-panel classifier | Results | Train G->H out-of-fold AUC 0.71-0.72; permuted p=0.005 | Supported |

@@ -1,4 +1,4 @@
-"""Group 4 robustness analysis (NC/NPO revision). Patient-level; WIP in scripts/scratch.
+"""Group 4 robustness analysis (NC/NPO revision). Lesion-level, clustered by patient; WIP in scripts/scratch.
 
 Outputs -> results/robustness/*.csv, figures/exploratory/group4_robustness.pdf, summary.md
 """
@@ -75,17 +75,19 @@ P(f"    surrogate fibrotic cluster (n={m0.sum()}): IAC {obs.IAC[m0].sum()}/{m0.s
 # ---- 2. choice of k + bootstrap stability of the fibrotic cluster and its IAC enrichment
 sil = pd.Series({k: silhouette_score(Z0, sch.fcluster(Zl, k, "maxclust")) for k in range(2, 9)}, name="silhouette")
 sil.to_csv(OUT + "silhouette_by_k.csv"); P("\n[2] Silhouette by k (surrogate):\n" + sil.round(3).to_string())
+PERSON = pd.read_csv(R + "metadata/deidentified_patient_key.csv", index_col=0)["person"].reindex(obs.index).values   # de-identified patient key
+BY_P = [np.flatnonzero(PERSON == u) for u in np.unique(PERSON)]
 B = 500; ors = []; sizes = []; jac = []; n = len(obs); kk = {}
 for k in (3, 4, 5, 6):
     l = sch.fcluster(Zl, k, "maxclust"); f = fibro_cluster(l, Z0); mk = pd.Series(l == f, index=obs.index)
     kk[k] = (int(mk.sum()), int(obs.IAC[mk].sum()), or_iac(mk)[0], or_iac(mk)[1])
 P("    fibrotic-cluster IAC enrichment across k:", {k: dict(zip(["n", "IAC", "OR", "p"], [v[0], v[1], round(v[2], 2), round(v[3], 4)])) for k, v in kk.items()})
 for b in range(B):
-    idx = rng.choice(n, n, replace=True); Zb = stats.zscore(X.values[idx], axis=0)
+    idx = np.concatenate([BY_P[i] for i in rng.integers(0, len(BY_P), len(BY_P))]); Zb = stats.zscore(X.values[idx], axis=0)
     lb = sch.fcluster(sch.linkage(pdist(Zb), "ward"), 4, "maxclust"); fb_ = fibro_cluster(lb, Zb)
-    inb = pd.Series(lb == fb_, index=range(n)); y = obs.IAC.values[idx]
+    inb = pd.Series(lb == fb_, index=range(len(idx))); y = obs.IAC.values[idx]
     t = [[y[inb].sum(), (1 - y[inb]).sum()], [y[~inb].sum(), (1 - y[~inb]).sum()]]
-    if min(inb.sum(), (~inb).sum()) > 2: ors.append(stats.fisher_exact(np.array(t) + 0.5)[0]); sizes.append(int(inb.sum()))
+    if min(inb.sum(), (~inb).sum()) > 2: c_ = np.array(t) + 0.5; ors.append(c_[0, 0] * c_[1, 1] / (c_[0, 1] * c_[1, 0])); sizes.append(int(inb.sum()))
 ors = np.array(ors); sizes = np.array(sizes); ok = np.isfinite(ors); ors, sizes = ors[ok], sizes[ok]
 P(f"[2b] Bootstrap (n=500 resamples, recluster, re-identify fibrotic cluster): median size {np.median(sizes):.0f}; IAC OR median {np.median(ors):.2f} (95% interval {np.percentile(ors,2.5):.2f}-{np.percentile(ors,97.5):.2f}); OR>1 in {np.mean(ors>1)*100:.0f}% of resamples")
 pd.DataFrame({"size": sizes, "OR": ors}).to_csv(OUT + "bootstrap_fibrotic_cluster.csv", index=False)
@@ -109,11 +111,21 @@ for _ in range(5000):
 fw = (np.sum(np.array(perm_min) <= res["Group4"][1]) + 1) / (5001)
 P(f"    family-wise (best-of-4-groups) permutation p for Group4 = {fw:.4f} (nominal {res['Group4'][1]:.4f})")
 
+# one lesion per patient: repeat the best-of-4-groups permutation on independent observations
+def best_of_4(yy, g):
+    return {k: stats.fisher_exact([[yy[g == k].sum(), (g == k).sum() - yy[g == k].sum()], [yy[g != k].sum(), (g != k).sum() - yy[g != k].sum()]])[1] for k in gs}
+r1 = np.random.default_rng(1); fws, nom = [], []
+for _ in range(200):
+    pick = np.array([r1.choice(ix) for ix in BY_P]); yy, g = y[pick], gv[pick]; p4 = best_of_4(yy, g)["Group4"]
+    null = [min(best_of_4(r1.permutation(yy), g).values()) for _ in range(500)]
+    nom.append(p4); fws.append((np.sum(np.array(null) <= p4) + 1) / 501)
+P(f"    one lesion per patient (200 draws): Group4 nominal p median {np.median(nom):.4f}; family-wise p median {np.median(fws):.4f}, 2.5-97.5% {np.percentile(fws,2.5):.4f}-{np.percentile(fws,97.5):.4f}")
+
 # ---- 4. adjusted logistic
 def logit(df, cols, label):
     df = df.copy()
     d = df.dropna(subset=cols + ["IAC"]); Xd = sm.add_constant(d[cols].astype(float))
-    m = sm.Logit(d.IAC, Xd).fit(disp=0)
+    m = sm.Logit(d.IAC, Xd).fit(disp=0, cov_type="cluster", cov_kwds={"groups": PERSON[obs.index.get_indexer(d.index)]})
     ci = np.exp(m.conf_int()); o = pd.DataFrame({"OR": np.exp(m.params), "lo": ci[0], "hi": ci[1], "p": m.pvalues}); o["model"] = label; o["n"] = len(d)
     return o
 models = [logit(obs, ["G4"], "unadjusted"),

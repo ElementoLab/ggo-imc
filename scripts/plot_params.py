@@ -21,6 +21,7 @@ MUT_WT = "#E0E0E0"
 MUT_COLORS = {"EGFR": "#10103C", "KRAS": "#A9C7F5", "RBM10": "#3B3BD6", "TP53": "#F8E27A"}
 SMOKING_COLORS = {"Never": "#C8C8C8", "Former smokes": "#A08C7C", "Current smokes": "#6E5440"}
 SEX_COLORS = {"F": "#D6A6C0", "M": "#78A6D0", "Male": "#78A6D0"}
+RACE_COLORS = {"White": "#FFDDE1", "Asian": "#FBE5A8", "Black / African American": "#9A5210", "Other": "#222222", "Unknown": "#A0A0A0"}
 
 # Panels
 PANEL_COLORS = {"G": "#6A5ACD", "H": "#20B2AA"}
