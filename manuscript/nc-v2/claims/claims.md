@@ -15,7 +15,7 @@
 | Mast, PMN-MDSC acute early rise, plateau | Results/Fig 2j-k | same | Holds |
 | Unit of analysis for density tests | Methods | scripts/celltype_differential_abundance.py | ROI (clustering ignored); LMM sensitivity analysis added |
 | Fibroblast density associated with IAC, replicated by two independent panels | Abstract, Results | OR 2.6 (1.6-4.2); panel G 2.0, H 2.7; rho(G,H)=0.68; family-wise p 0.0015 (H), 0.05 (G); adjusted incl. genotype/smoking 3.2 (1.6-6.1); PNS-only 2.2 (1.1-4.4) | Supported; selected post hoc from 24 densities (FW-controlled); needs external cohort |
-| Fibroblast density adds to radiology; partly tracks it | Abstract, Results | LRT p=1e-4; CV AUC 0.67->0.78; fib vs radiology Kruskal p=0.063 (PNS -0.33, PS -0.11, S 0.39) | Supported; 'unrelated to CT' claim withdrawn |
+| Fibroblast density adds to radiology; partly tracks it | Abstract, Results | LRT p=1e-4; CV AUC 0.66->0.77; fib vs radiology Kruskal p=0.063 (PNS -0.33, PS -0.11, S 0.39) | Supported; 'unrelated to CT' claim withdrawn |
 | Immune-poor framing | (removed) | CD4/CD8 higher in IAC (OR 1.9/1.7); composite fib-minus-immune OR 1.4 when defined identically on shared types (p=0.10), rank 30/60 of signatures | Not supported; replaced by fibroblast-rich framing |
 | Cross-panel classifier | Results | Train G->H out-of-fold AUC 0.71-0.72; permuted p=0.005 | Supported |
 | Four discrete groups are reproducible | Results | per-panel Ward ARI(G,H)=0.09 | NOT supported; groups are descriptive only |
