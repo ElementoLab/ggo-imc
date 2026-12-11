@@ -2,7 +2,7 @@
 
 | Claim | Where | Evidence | Status |
 |---|---|---|---|
-| Group 4 IAC 52% vs 28.5% cohort, Fisher p=0.006 | Results, Abstract | repro/group4_robustness.md | Reproduced (p=0.0061). Best-of-4 p=0.016 (one lesion/patient 0.026); adjusted OR 3.3 (1.2-9.5) |
+| Group 4 IAC 52% vs 28.7% cohort, Fisher p=0.006 | Results, Abstract | repro/group4_robustness.md | Reproduced (p=0.0061). Best-of-4 p=0.016 (one lesion/patient 0.026); adjusted OR 3.3 (1.2-9.5) |
 | Group 4 radiologically similar | Results, Abstract | PNS 56.5 vs 51.6%, p=0.82; power 0.62 for 25-pt diff | Supported but under-powered; wording hedged |
 | Fibrotic phenotype not just invasion | Discussion | Fib/Mesen higher in G4 AIS+MIA, p<=0.0005 | Supported |
 | Groups are discrete | Results | silhouette 0.07-0.12 | Weak; framed as continuum, continuous score added |
