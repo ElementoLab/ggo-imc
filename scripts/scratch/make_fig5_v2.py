@@ -1,4 +1,5 @@
 """Fig. 5 v2 (deterministic k-means groups) + group-dependent panels. Panel b (microscopy) is cropped from the original figure image."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import numpy as np, pandas as pd, anndata as ad, scanpy as sc, warnings
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse, Patch, FancyArrowPatch
@@ -7,9 +8,9 @@ from matplotlib import gridspec
 from PIL import Image
 from scipy import stats
 import scipy.cluster.hierarchy as sch, sys
-sys.path.insert(0,"/Users/junbumkim/Documents/projects/active/ggo-imc/scripts")
+sys.path.insert(0,(_ROOT + "/scripts"))
 from plot_params import *
-warnings.filterwarnings("ignore"); R="/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG=R+"manuscript/nc-v2/figures/"
+warnings.filterwarnings("ignore"); R=(_ROOT + "/"); FIG=R+"manuscript/nc-v2/figures/"
 plt.rcParams.update({"font.family":"Arial","font.size":9,"pdf.fonttype":42})
 g=ad.read_h5ad(R+"results/patient_celltype_broad_density_group_det.h5ad"); obs=g.obs.copy(); obs["Group"]=obs.Group.astype(str)
 a=ad.read_h5ad(R+"results/patient_celltype_broad_density.h5ad")

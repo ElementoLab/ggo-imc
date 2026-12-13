@@ -1,14 +1,15 @@
 """Supplementary Fig. 8 (cross-panel concordance of fibroblast density as the correlate of invasive histology).
 Inputs: results/robustness/crosspanel_scores.csv (IAC, size, radiology) + results/robustness_det/fibroblast_density_scores.csv (scripts/scratch/fibroblast_claim.py)."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import sys, numpy as np, pandas as pd, statsmodels.api as sm
 from scipy import stats
 from statsmodels.nonparametric.smoothers_lowess import lowess
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import gridspec
 from matplotlib.lines import Line2D
-sys.path.insert(0, "/Users/junbumkim/Documents/projects/active/ggo-imc/scripts")
+sys.path.insert(0, (_ROOT + "/scripts"))
 import plot_params as pp
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG = R + "manuscript/nc-v2/figures/"
+R = (_ROOT + "/"); FIG = R + "manuscript/nc-v2/figures/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 9, "pdf.fonttype": 42})
 d = pd.read_csv(R + "results/robustness/crosspanel_scores.csv", index_col=0); d["pathology"] = d.pathology.astype(str)
 f = pd.read_csv(R + "results/robustness_det/fibroblast_density_scores.csv", index_col=0)

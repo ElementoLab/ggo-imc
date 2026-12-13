@@ -1,9 +1,10 @@
 """Deterministic patient groups: k-means k=4, n_init=200, random_state=0 on z-scored 16-celltype density matrix.
 Writes results/patient_celltype_broad_density_group_det.h5ad (original *_group.h5ad is untouched)."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import numpy as np, pandas as pd, anndata as ad
 from scipy import stats
 from sklearn.cluster import KMeans
-R="/Users/junbumkim/Documents/projects/active/ggo-imc/results/"
+R=(_ROOT + "/results/")
 g=ad.read_h5ad(R+"patient_celltype_broad_density_group.h5ad"); pub=g.obs.Group.astype(str)
 a=ad.read_h5ad(R+"patient_celltype_broad_density.h5ad")
 X=pd.DataFrame(a.X.toarray() if hasattr(a.X,"toarray") else a.X,index=a.obs_names,columns=a.var_names).reindex(g.obs_names)

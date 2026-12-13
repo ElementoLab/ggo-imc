@@ -1,10 +1,11 @@
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import numpy as np, pandas as pd, anndata as ad, warnings, statsmodels.api as sm
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_predict
 from sklearn.metrics import roc_auc_score
 from statsmodels.miscmodels.ordinal_model import OrderedModel
-warnings.filterwarnings("ignore"); R="/Users/junbumkim/Documents/projects/active/ggo-imc/"
+warnings.filterwarnings("ignore"); R=(_ROOT + "/")
 s=pd.read_csv(R+"results/robustness/crosspanel_scores.csv",index_col=0)
 o=ad.read_h5ad(R+"results/patient_celltype_broad_density_group.h5ad").obs
 d=s.join(o[["EGFR","KRAS","TP53","RBM10","Smoking Status"]]); d["pathology"]=d.pathology.astype(str)

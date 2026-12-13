@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Datasets 7-9 (Addendum D of external_replication_prereg.md): pattern/grade axis in invasive LUAD.
 cBioPortal raw JSON in SC (pulled with curl); run with python3 -I. Direction tests are one-sided (positive)."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import json, os, re, collections
 import numpy as np, pandas as pd
 from scipy import stats
 
 SC = "/private/tmp/claude-501/s/438230047978/scratchpad/ext/cbio"
-OUT = "/Users/junbumkim/Documents/projects/active/ggo-imc/results/external_replication"
+OUT = (_ROOT + "/results/external_replication")
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(20261213)
 NB = 2000

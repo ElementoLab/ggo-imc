@@ -4,13 +4,14 @@ Original method: ROI-level densities, pairwise two-sided Mann-Whitney U across N
 (imc.tl.grouped_mwu_test; unit of observation = ROI, patient clustering ignored).
 Here: (a) LMM log1p(density) ~ stage + (1|patient) ; (b) patient-aggregated trend tests; both BH-corrected.
 """
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import os, re, warnings, itertools
 import numpy as np, pandas as pd, anndata as ad
 from scipy import stats
 import statsmodels.formula.api as smf
 from statsmodels.stats.multitest import multipletests
 warnings.filterwarnings("ignore")
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; OUT = R + "results/robustness/"; os.makedirs(OUT, exist_ok=True)
+R = (_ROOT + "/"); OUT = R + "results/robustness/"; os.makedirs(OUT, exist_ok=True)
 log = []
 def P(*a):
     s = " ".join(str(x) for x in a); print(s); log.append(s)

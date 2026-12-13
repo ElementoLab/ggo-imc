@@ -6,13 +6,14 @@ Stages (cached): load+QC per sample -> pooled HVG/PCA/Harmony(sample)/Leiden ->
 score-based cluster annotation (markers fixed in Addendum A) -> per-sample/patient counts -> tests.
 Run: python3 external_gse308103.py   (raw dir / cache dir hardcoded below)
 """
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import gzip, os, re, sys, glob, json
 import numpy as np, pandas as pd, scipy.sparse as sp
 from multiprocessing import Pool
 
 RAW = "/private/tmp/claude-501/s/438230047978/scratchpad/ext/gse308103/raw"
 CACHE = "/private/tmp/claude-501/s/438230047978/scratchpad/ext/gse308103/cache"
-OUT = "/Users/junbumkim/Documents/projects/active/ggo-imc/results/external_replication"
+OUT = (_ROOT + "/results/external_replication")
 SERIES = "/private/tmp/claude-501/s/438230047978/scratchpad/ext/gse308103/GSE308103_series_matrix.txt.gz"
 os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 RNG = np.random.default_rng(0)

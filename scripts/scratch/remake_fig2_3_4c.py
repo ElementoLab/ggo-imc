@@ -7,6 +7,7 @@ contrasts, Benjamini-Hochberg across ALL pairwise contrasts within a figure (fam
 Raster-only panels (UMAPs, schematics, IMC images, heatmap, KDE) are cropped from the original figure images.
 Outputs: manuscript/nc-v2/figures/fig2_v2.{png,pdf}, fig3_v2.*, fig4c_v2.*, results/robustness/fig2_3_4c_lmm.csv
 """
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import os, re, warnings, sys, textwrap
 import numpy as np, pandas as pd, anndata as ad
 from scipy import stats
@@ -17,7 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib import gridspec
 from PIL import Image
 warnings.filterwarnings("ignore")
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; FIG = R + "manuscript/nc-v2/figures/"; MEDIA = R + "manuscript/nc-v2/_media/02_ggo_figures_main/media/"
+R = (_ROOT + "/"); FIG = R + "manuscript/nc-v2/figures/"; MEDIA = R + "manuscript/nc-v2/_media/02_ggo_figures_main/media/"
 OUT = R + "results/robustness/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 ORDER = ["N", "AIS", "MIA", "IAC"]; RANK = {s: i for i, s in enumerate(ORDER)}

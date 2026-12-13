@@ -1,8 +1,9 @@
 """Place panels from the original Illustrator master PDFs (figures/Figures/Figure{2,3,5}.pdf) into a matplotlib-built figure PDF as TRUE VECTOR objects
 (live text, vector plots, embedded rasters at native resolution), with exact-colour patches for palette consistency.
 Usage: records.append(dict(ax=ax, src="Figure2", clip=(x0,y0,x1,y1) in PDF points of the master page)); after fig.savefig(pdf): overlay(pdf, fig, records)."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import re, fitz
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"
+R = (_ROOT + "/")
 PATCH = {   # exact fill colours in the master streams -> shared-palette colours (r g b in 0-1)
     "Figure2": {rb"0\.243 0\.698 0\.459 rg": b"0.298 0.471 0.659 rg"},                      # normal tissue green -> normal blue (#4C78A8)
     "Figure3": {rb"0\.122 0\.467 0\.706 rg": None, rb"0\.329 0\.651 0\.455 rg": None, rb"1 0\.498 0\.055 rg": None},   # filled in below from plot_params

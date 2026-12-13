@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Datasets 4-6 of external_replication_prereg.md (Addendum C). Usage: python3 external_datasets_4to6.py d4|d6|d5|pool
 Histology/patient labels come only from GEO series-matrix text; nothing inferred."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import gzip, os, re, sys, glob, tarfile, collections
 import numpy as np, pandas as pd, scipy.sparse as sp
 from scipy import stats
 
 SC = "/private/tmp/claude-501/s/438230047978/scratchpad/ext"
-OUT = "/Users/junbumkim/Documents/projects/active/ggo-imc/results/external_replication"
+OUT = (_ROOT + "/results/external_replication")
 os.makedirs(OUT, exist_ok=True)
 FIB = ["COL1A1", "COL1A2", "COL3A1", "DCN", "LUM", "PDGFRA", "FAP"]
 EPI = ["EPCAM", "NKX2-1", "NAPSA", "KRT7", "KRT18"]

@@ -1,10 +1,11 @@
 """Test whether fibroblast density (both panels) is the robust correlate of IAC: per-panel replication, family-wise correction over types, adjustments, ordinal and incremental value."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import numpy as np, pandas as pd, anndata as ad, warnings
 from scipy import stats
 import statsmodels.api as sm
 from statsmodels.miscmodels.ordinal_model import OrderedModel
 from sklearn.metrics import roc_auc_score
-warnings.filterwarnings("ignore"); R="/Users/junbumkim/Documents/projects/active/ggo-imc/"; OUT=R+"results/robustness_det/"; log=[]
+warnings.filterwarnings("ignore"); R=(_ROOT + "/"); OUT=R+"results/robustness_det/"; log=[]
 def P(*a): s=" ".join(map(str,a)); print(s); log.append(s)
 def load(f):
     a=ad.read_h5ad(R+f"results/{f}.h5ad"); X=a.X.toarray() if hasattr(a.X,"toarray") else a.X; return pd.DataFrame(X,index=a.obs_names,columns=a.var_names)

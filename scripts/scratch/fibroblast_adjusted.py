@@ -1,9 +1,10 @@
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import numpy as np, pandas as pd, anndata as ad, warnings, statsmodels.api as sm
 from scipy import stats
 from sklearn.model_selection import RepeatedStratifiedKFold
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
-warnings.filterwarnings("ignore"); R="/Users/junbumkim/Documents/projects/active/ggo-imc/"; log=[]
+warnings.filterwarnings("ignore"); R=(_ROOT + "/"); log=[]
 def P(*a): s=" ".join(map(str,a)); print(s); log.append(s)
 f=pd.read_csv(R+"results/robustness_det/fibroblast_density_scores.csv",index_col=0)
 s=pd.read_csv(R+"results/robustness/crosspanel_scores.csv",index_col=0); o=ad.read_h5ad(R+"results/patient_celltype_broad_density_group_det.h5ad").obs

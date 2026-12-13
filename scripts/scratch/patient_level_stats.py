@@ -1,8 +1,9 @@
 """Patient-level re-test of Fig 2/3 comparisons: paired normal vs tumor, ordinal trend, pairwise stage tests (BH)."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import anndata as ad, pandas as pd, numpy as np
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
-R="/Users/junbumkim/Documents/projects/active/ggo-imc/"; rows=[]
+R=(_ROOT + "/"); rows=[]
 def dens(f):
     a=ad.read_h5ad(R+f"results/{f}.h5ad"); X=a.X.toarray() if hasattr(a.X,"toarray") else np.asarray(a.X)
     return pd.DataFrame(X/a.obs["ROI_area"].values[:,None],index=a.obs_names,columns=a.var_names), a.obs

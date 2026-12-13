@@ -1,12 +1,13 @@
 """Supplementary Fig. 7 (robustness of the fibrotic patient subgroup). Reads saved statistics from
 results/robustness_det/ (deterministic k-means Group 4 labels); no statistics are recomputed here.
 Run scripts/scratch/group4_robustness.py with GROUP_FILE=patient_celltype_broad_density_group_det.h5ad RUN_TAG=_det to regenerate inputs."""
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import sys, numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib import gridspec
-sys.path.insert(0, "/Users/junbumkim/Documents/projects/active/ggo-imc/scripts")
+sys.path.insert(0, (_ROOT + "/scripts"))
 import plot_params as pp
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"; D = R + "results/robustness_det/"; FIG = R + "manuscript/nc-v2/figures/"
+R = (_ROOT + "/"); D = R + "results/robustness_det/"; FIG = R + "manuscript/nc-v2/figures/"
 plt.rcParams.update({"font.family": "Arial", "font.size": 9, "pdf.fonttype": 42})
 sil = pd.read_csv(D + "silhouette_by_k.csv", index_col=0)["silhouette"]
 boot = pd.read_csv(D + "bootstrap_fibrotic_cluster.csv"); nvalid = len(boot); NB = 500

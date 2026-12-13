@@ -2,6 +2,7 @@
 
 Outputs -> results/robustness/*.csv, figures/exploratory/group4_robustness.pdf, summary.md
 """
+import pathlib as _pl; _ROOT = _pl.Path(__file__).resolve().parents[2].as_posix()  # repo root; no machine-specific paths
 import re, itertools, warnings
 import numpy as np, pandas as pd, anndata as ad
 import scipy.cluster.hierarchy as sch
@@ -15,7 +16,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
-R = "/Users/junbumkim/Documents/projects/active/ggo-imc/"
+R = (_ROOT + "/")
 import os
 OUT = R + "results/robustness" + os.environ.get("RUN_TAG", "") + "/"; os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(0)

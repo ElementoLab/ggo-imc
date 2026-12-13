@@ -1,13 +1,13 @@
 # ggo-imc
 
-**Spatial profiling of early-stage lung adenocarcinoma reveals patterns of immunomodulation and epithelial plasticity**
+**Spatial single-cell profiling reveals inflamed and fibrotic programs of early lung adenocarcinoma progression**
 
-Kim, Ravichandran, Yoffe et al. — *Cancer Cell* (2025)
+Kim, Ravichandran, Yoffe et al. — manuscript under consideration (transfer to *Nature Progress Oncology*; citation to be added on acceptance)
 
-This repository contains code to reproduce all main figures from the manuscript. The study uses Imaging Mass Cytometry (IMC) to profile 2.24 million cells across 122 early-stage lung adenocarcinoma specimens, identifying two progression trajectories (immune-inflamed and fibrotic) and a diagnostic blind spot in which 20.5% of fibrotic tumors are radiologically misclassified.
+This repository contains the code behind the manuscript. The study uses Imaging Mass Cytometry (IMC) to profile 2.24 million cells across 122 early-stage lung adenocarcinoma lesions from 106 patients. Two things live here:
 
-> **Citation:**
-> Kim J, Ravichandran S, Yoffe L, et al. Spatial profiling of early-stage lung adenocarcinoma reveals patterns of immunomodulation and epithelial plasticity. *Cancer Cell*. 2025. *(citation to be updated upon publication)*
+1. **Image-processing and figure pipeline** (`Snakefile`, `scripts/`), see *Reproducing Figures* below.
+2. **Manuscript statistics** (`scripts/scratch/`, checksummed, see *Reproducing the manuscript statistics*), which produce the odds ratios, permutation tests and robustness analyses quoted in the text. The claims ledger (`manuscript/nc-v2/claims/claims.md`) links each quantitative claim to the script that supports it.
 
 ---
 
@@ -73,6 +73,21 @@ SC_TOOLS_RUNTIME=none snakemake -d . -s Snakefile figure1
 | **Figure 3** | Stromal expansion, epithelial remodeling, EMP (3a-g) | `celltype_differential_abundance.py`, `epithelial_characterization.py` |
 | **Figure 4** | UTAG microenvironments, TLS, tumor-stroma interface, cell-cell interactions (4a-f) | `ue_analysis.py` |
 | **Figure 5** | Patient risk groups via hierarchical clustering, fibrotic trajectory, diagnostic gap (5a-e) | `roi_pca_plot_group.py`, `patient_group.py`, `asd.R` |
+
+---
+
+## Reproducing the manuscript statistics
+
+Needs the processed data from the Zenodo deposit (`results/*.h5ad`, `metadata/`; not stored in git because they contain clinical data). Scripts locate the repository from their own path, so they run from any checkout.
+
+```bash
+make env      # pinned packages (Python 3.10; requirements-manuscript.txt)
+make stats    # fibroblast/IAC analyses: cross-panel replication, family-wise test, adjustment, incremental value (~2 min)
+make check    # compare outputs with manuscript/nc-v2/repro/stats_outputs.md5
+make test     # unit tests, including a guard against machine-specific paths
+```
+
+All random procedures use fixed seeds. `make check` reports `0 changed` when the outputs match those used for the manuscript. Only the five scripts above have been re-run and checksummed after the path refactor; the remaining `scripts/scratch/` scripts (group-4 robustness, mixed models, figure remakes) run from the same entry points but are not yet part of `make check`. The external-replication scripts (`external_*.py`) download public GEO/cBioPortal data and are documented in `manuscript/nc-v2/repro/external_replication_results.md`.
 
 ---
 
