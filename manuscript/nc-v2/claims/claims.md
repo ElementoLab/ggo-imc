@@ -22,3 +22,4 @@
 | Axis adds to radiology for IAC | Abstract, Results | LRT p=0.006; AIC 127.9->122.3; CV AUC 0.72->0.76 | Supported (modest AUC gain) |
 | Axis independent of genotype | Results | OR 1.7 (0.9-3.1) after EGFR/KRAS/TP53+smoking; score higher in TP53/EGFR-mut | Imprecise; disclosed |
 | Patient groups: G1 42, G2 3, G3 52, G4 25 (deterministic k-means) | Results, Fig 5 | repro/group4_robustness.md | Updated 2026-12-06; G4 statistics unchanged, G2 is a 3-patient outlier |
+| Fibroblast/IAC association externally replicated | (none) | repro/external_replication_results.md | NOT replicated/untested: Altorki primary test not run (no histology labels); GSE282617 bulk fibroblast score IAC vs AIS+MIA AUC 0.54 (0.39-0.69), uninformative at n=60; do not claim replication |
